@@ -149,3 +149,5 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1 0 auto;widt
 #pie nav{display:flex;flex-wrap:wrap;gap:0 24px}
 #pie div{max-width:1240px;margin:auto;padding:12px max(16px,4vw);display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;justify-content:space-between}
 #pie a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600}
+#pie p,#pie a{font:400 24px/1.15 "League Gothic","Arial Narrow",Impact,sans-serif;letter-spacing:.02em}
+#pie p{text-transform:uppercase;text-wrap:balance}#pie a{letter-spacing:.04em}
