@@ -13,9 +13,10 @@ function datosSupabase(sb, url, clave) {
         if (filas.length < 1000) return todo;
       }
     },
-    async crear(via) { ok(await sb.from("vias").insert(via)); },
-    async cambiar(id, via) { ok(await sb.from("vias").update(via).eq("id", id)); },
-    async borrar(id) { ok(await sb.from("vias").delete().eq("id", id)); },
+    async crear(datos, clave) { return ok(await sb.rpc("crear_via", { datos, clave })); },
+    // Con la clave de la vía cambia o borra quien la subió; sin ella, solo el administrador.
+    async cambiar(id, datos, clave) { ok(await (clave ? sb.rpc("cambiar_mia", { id, clave, datos }) : sb.from("vias").update(datos).eq("id", id))); },
+    async borrar(id, clave) { ok(await (clave ? sb.rpc("borrar_mia", { id, clave }) : sb.from("vias").delete().eq("id", id))); },
     // keepalive: el aviso llega aunque el móvil salte a la app de Kilter al momento.
     async contar(id) { await fetch(url + "/rest/v1/rpc/contar_clic", { method: "POST", keepalive: true, headers: { apikey: clave, "Content-Type": "application/json" }, body: JSON.stringify({ via: id }) }); },
     async entrar(email, password) { ok(await sb.auth.signInWithPassword({ email, password })); },
@@ -41,7 +42,7 @@ function datosPrueba() {
     prueba: true, publica, ver(quien) { admin = !!quien; },
     async soyAdmin() { return admin; },
     async leer() { return t.map(v => ({ ...v })); },
-    async crear(v) { t.unshift({ id: "v" + n++, clics: 0, ...v }); },
+    async crear(v) { const id = crypto.randomUUID(); t.unshift({ id, clics: 0, ...v }); return id; },
     async cambiar(id, v) { Object.assign(t.find(x => x.id === id), v); },
     async borrar(id) { t = t.filter(v => v.id !== id); },
     async contar(id) { t.find(v => v.id === id).clics++; },

@@ -22,6 +22,12 @@ const viaDe = id => vias.find(v => v.id === id);
 // Kilter comparte "Check out this climb! https://…": se queda solo el enlace.
 const soloEnlace = t => (/https:\/\/([a-z0-9-]+\.)*(kiltergrips|kilterboardapp)\.com\/[^\s"'<>]*/i.exec(t)?.[0] ?? t.trim()).replaceAll("&amp;", "&");
 const recordado = () => { try { return localStorage.getItem("autor") ?? ""; } catch { return ""; } };
+// Vías subidas desde este navegador, con la clave secreta de cada una: { id: clave }.
+let mias = {};
+try { mias = JSON.parse(localStorage.getItem("mias")) ?? {}; } catch {}
+const guardarMias = () => { try { localStorage.setItem("mias", JSON.stringify(mias)); } catch {} };
+const puede = id => admin || Object.hasOwn(mias, id);
+const claveDe = id => admin ? undefined : mias[id];
 async function cargar() { admin = await D.soyAdmin(); vias = await D.leer(); }
 
 // Ficha: panel negro con el nivel en luces, el nombre en grande y la inclinación del muro.
@@ -29,7 +35,7 @@ const inclinacion = a => { const r = a * Math.PI / 180; return `<svg viewBox="0 
 const ficha = (v, conNivel, conClics) => `<li${conNivel ? "" : ' class="sin"'}>${conNivel ? `<div class="num">${dibujo(v.nivel)}<span class="oculto">Nivel ${esc(v.nivel)}</span></div>` : ""}<div class="quien"><h3>${esc(v.nombre)}</h3><p>${esc(v.autor)}</p>${conClics ? `<small>${veces(v.clics)}</small>` : ""}</div>
   <div class="grados">${inclinacion(+v.angulo)}<b>${esc(v.angulo)}°</b>${v.estilo ? `<span>${esc(v.estilo)}</span>` : ""}</div>
   <a class="ir" data-id="${esc(v.id)}" href="${/^https:\/\//.test(v.enlace) ? esc(v.enlace) : "#"}" target="_blank" rel="noopener" aria-label="Abrir ${esc(v.nombre)} en Kilter">Abrir en Kilter</a>
-  ${admin ? `<div class="corregir"><a class="txt" href="#editar-${esc(v.id)}">Editar</a><button class="txt" data-a="borrar" data-id="${esc(v.id)}">Borrar</button></div>` : ""}</li>`;
+  ${puede(v.id) ? `<div class="corregir"><a class="txt" href="#editar-${esc(v.id)}">Editar</a><button class="txt" data-a="borrar" data-id="${esc(v.id)}">Borrar</button></div>` : ""}</li>`;
 const lista = (x, conNivel, conClics) => `<ul class="vias">${x.map(v => ficha(v, conNivel, conClics)).join("")}</ul>`;
 
 // Buscador por nombre de vía o de quien la subió, sin distinguir tildes ni mayúsculas.
@@ -95,10 +101,10 @@ const V = {
     <div class="par"><label>Nivel del rocódromo${ops("nivel", N)}<small>El que tú crees que es, del 1 al 9.</small></label><label>Tu nombre<input id="autor" name="autor" required minlength="2" maxlength="30" autocomplete="nickname" value="${esc(v?.autor ?? recordado())}"><small>Saldrá junto a la vía.</small></label></div>
     <fieldset><legend>Ángulo del muro</legend>${pared(v?.angulo ?? 20, false)}</fieldset>
     <label>Estilo (opcional)<select id="estilo" name="estilo"><option value="">No lo sé</option>${ESTILOS.map(x => `<option${v?.estilo === x ? " selected" : ""}>${x}</option>`).join("")}</select></label>
-    <button>${v ? "Guardar cambios" : "Subir vía"}</button></form>`;
+    ${v ? "" : "<small>Si te equivocas, podrás editarla o borrarla desde este mismo navegador.</small>"}<button>${v ? "Guardar cambios" : "Subir vía"}</button></form>`;
   },
   crear(n) { return cab("Quiero crear una vía") + `<div class="ancho">${V.form(null, +n.replace("-", ""))}</div>`; },
-  editar(id) { const v = viaDe(id); return admin && v ? cab("Editar vía") + `<div class="ancho">${V.form(v)}</div>` : V.marcos(); },
+  editar(id) { const v = viaDe(id); return v && puede(id) ? cab("Editar vía") + `<div class="ancho">${V.form(v)}</div>` : V.marcos(); },
   marcos() {
     if (!admin) return cab("Acceso de Marcos") + '<div class="ancho"><p>Solo hace falta para corregir o borrar vías. Para subir la tuya no necesitas cuenta.</p><form data-f="entrar"><label>Correo<input id="email" name="email" type="email" required autocomplete="email"></label><label>Contraseña<input id="clave" name="clave" type="password" required autocomplete="current-password"></label><button>Entrar</button></form></div>';
     return cab("Todas las vías") + `<div class="ancho"><p>Aquí y en cada nivel puedes corregir o borrar cualquier vía.</p>${vias.length ? lista(vias, true) : vacio("Aún no hay vías", "Cuando alguien suba una, la verás aquí.")}<div class="fila" style="margin-top:32px"><button class="sec" data-a="salir">Cerrar sesión</button></div></div>`;
@@ -117,13 +123,13 @@ const a = h => { if (location.hash === "#" + h) return ir(); location.hash = h; 
 
 let reloj;
 function aviso(t) { $("aviso").textContent = t; $("aviso").hidden = false; clearTimeout(reloj); reloj = setTimeout(() => $("aviso").hidden = true, 5000); }
-function error(e) { console.error(e); aviso(/Invalid login/i.test(e?.message) ? "El correo o la contraseña no son correctos." : e?.code === "42501" ? "Se han subido muchas vías seguidas. Prueba dentro de una hora." : "No se ha podido hacer. Comprueba la conexión e inténtalo otra vez."); }
+function error(e) { console.error(e); aviso(/Invalid login/i.test(e?.message) ? "El correo o la contraseña no son correctos." : e?.code === "P0002" ? "No se puede cambiar: puede que la vía ya no exista." : e?.code === "42501" ? "Se han subido muchas vías seguidas. Prueba dentro de una hora." : "No se ha podido hacer. Comprueba la conexión e inténtalo otra vez."); }
 const seguro = b => { if (b === sinAbrir) { sinAbrir = null; return true; } sinAbrir = b; b.textContent = "¿Seguro? Pulsa otra vez"; return false; };
 
 const ACC = {
   filtro(b) { const on = b.getAttribute("aria-pressed") !== "true"; for (const x of b.parentNode.children) x.setAttribute("aria-pressed", on && x === b); sel.estilo = new Set(on ? [b.dataset.v] : []); $("res").innerHTML = rehacer(); },
   limpiar() { sel = {}; pintar(); },
-  async borrar(b) { if (!seguro(b)) return; await D.borrar(b.dataset.id); await cargar(); pintar(); aviso("Vía borrada."); },
+  async borrar(b) { if (!seguro(b)) return; const id = b.dataset.id; await D.borrar(id, claveDe(id)); delete mias[id]; guardarMias(); await cargar(); pintar(); aviso("Vía borrada."); },
   async salir() { await D.salir(); await cargar(); a("inicio"); },
 };
 const FORM = {
@@ -132,8 +138,9 @@ const FORM = {
     if (!/^https:\/\/([a-z0-9-]+\.)*(kiltergrips|kilterboardapp)\.com\//.test(d.enlace.trim())) return aviso("No encuentro un enlace de Kilter. Pega el mensaje que copias al compartir la vía.");
     const f = { autor: d.autor.trim(), nombre: d.nombre.trim(), enlace: d.enlace.trim(), nivel: +d.nivel, estilo: d.estilo || null, angulo: +d.angulo };
     if (f.autor.length < 2 || f.nombre.length < 2) return aviso("Los nombres necesitan al menos 2 letras.");
-    if (ruta.startsWith("editar-")) { const id = ruta.slice(7); await D.cambiar(id, f); await cargar(); a("nivel-" + f.nivel); return aviso("Cambios guardados."); }
-    await D.crear(f);
+    if (ruta.startsWith("editar-")) { const id = ruta.slice(7); await D.cambiar(id, f, claveDe(id)); await cargar(); a("nivel-" + f.nivel); return aviso("Cambios guardados."); }
+    const clave = crypto.randomUUID(), id = await D.crear(f, clave);
+    mias[id] = clave; guardarMias();
     try { localStorage.setItem("autor", f.autor); } catch {}
     await cargar(); a("nivel-" + f.nivel); aviso("Vía añadida al nivel " + f.nivel + (D.publica ? ", pero es una prueba: se borrará al cerrar la página." : "."));
   },

@@ -50,5 +50,47 @@ create policy "subir" on public.vias for insert to anon, authenticated with chec
 create policy "corregir" on public.vias for update to authenticated using ((select public.soy_admin()));
 create policy "borrar" on public.vias for delete to authenticated using ((select public.soy_admin()));
 
+-- Clave secreta de cada vía: la guarda el navegador que la subió y permite corregirla o borrarla sin cuenta.
+-- Nadie puede leer esta tabla desde la web; solo la usan las tres funciones siguientes.
+create table public.claves (
+  via uuid primary key references public.vias on delete cascade,
+  clave uuid not null
+);
+alter table public.claves enable row level security;
+revoke all on public.claves from anon, authenticated;
+
+create function public.crear_via(datos jsonb, clave uuid) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare nueva uuid;
+begin
+  if not public.cabe_otra() then raise exception 'Demasiadas vías seguidas' using errcode = '42501'; end if;
+  insert into public.vias (autor, nombre, nivel, estilo, angulo, enlace)
+    select d.autor, d.nombre, d.nivel, d.estilo, d.angulo, d.enlace
+    from jsonb_to_record(datos) as d(autor text, nombre text, nivel int, estilo text, angulo int, enlace text)
+    returning id into nueva;
+  insert into public.claves values (nueva, crear_via.clave);
+  return nueva;
+end $$;
+
+create function public.cambiar_mia(id uuid, clave uuid, datos jsonb) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.vias v set autor = d.autor, nombre = d.nombre, nivel = d.nivel, estilo = d.estilo, angulo = d.angulo, enlace = d.enlace
+    from public.claves c, jsonb_to_record(datos) as d(autor text, nombre text, nivel int, estilo text, angulo int, enlace text)
+    where v.id = cambiar_mia.id and c.via = v.id and c.clave = cambiar_mia.clave;
+  if not found then raise exception 'Clave incorrecta' using errcode = 'P0002'; end if;
+end $$;
+
+create function public.borrar_mia(id uuid, clave uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.vias v using public.claves c
+    where v.id = borrar_mia.id and c.via = v.id and c.clave = borrar_mia.clave;
+  if not found then raise exception 'Clave incorrecta' using errcode = 'P0002'; end if;
+end $$;
+
+revoke execute on function public.crear_via(jsonb, uuid), public.cambiar_mia(uuid, uuid, jsonb), public.borrar_mia(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.crear_via(jsonb, uuid), public.cambiar_mia(uuid, uuid, jsonb), public.borrar_mia(uuid, uuid) to anon, authenticated;
+
 -- Para hacerte administrador: crea tu usuario en Authentication > Users y luego ejecuta esto con tu correo:
 -- insert into public.admins select id from auth.users where email = 'TU_CORREO';
