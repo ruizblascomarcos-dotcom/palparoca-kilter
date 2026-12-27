@@ -102,7 +102,7 @@ const V = {
     <label>Nombre de la vía<input id="nombre" name="nombre" required minlength="2" maxlength="60" value="${esc(v?.nombre ?? "")}"></label>
     <div class="par"><label>Nivel del rocódromo${ops("nivel", N)}</label><label>Tu nombre<input id="autor" name="autor" required minlength="2" maxlength="30" autocomplete="nickname" value="${esc(v?.autor ?? recordado())}"></label></div>
     <fieldset><legend>Ángulo del muro</legend>${pared(v?.angulo ?? 20, false)}</fieldset>
-    <label>Estilo<select id="estilo" name="estilo"><option value="">No lo sé</option>${ESTILOS.map(x => `<option${v?.estilo === x ? " selected" : ""}>${x}</option>`).join("")}</select></label>
+    <label>Estilo<select id="estilo" name="estilo"><option value="">Ninguno</option>${ESTILOS.map(x => `<option${v?.estilo === x ? " selected" : ""}>${x}</option>`).join("")}</select></label>
     <button>${v ? "Guardar cambios" : "Subir vía"}</button></form>`;
   },
   crear(n) { return cab("Quiero crear una vía") + `<div class="ancho">${V.form(null, +n.replace("-", ""))}</div>`; },
@@ -125,7 +125,7 @@ function pintar() {
   barra(v);
 }
 function barra(v) {
-  $("barra").firstElementChild.innerHTML = [["inicio", "Inicio"], ["niveles", "Ver vías"], ...(admin ? [["marcos", "Corregir"]] : []), ["crear", "Crear vía"]].map(([h, t]) => `<a href="#${h}"${v === h ? ' aria-current="page"' : ""}>${t}</a>`).join("");
+  $("barra").firstElementChild.innerHTML = [["inicio", "Inicio"], ["niveles", "Vías"], ...(admin ? [["marcos", "Corregir"]] : []), ["crear", "Crear vías"]].map(([h, t]) => `<a href="#${h}"${v === h ? ' aria-current="page"' : ""}>${t}</a>`).join("");
 }
 // Al terminar la carga se rellena solo el hueco de las vías, sin tocar lo que ya se esté escribiendo.
 function rellenar() {
