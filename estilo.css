@@ -1,5 +1,7 @@
 /* Colores de la web: se cambian solo aquí */
 :root{color-scheme:light;--teja:#c06d59;--fondo:#faf1e0;--tinta:#15110f;--suave:#5d4a42;--muro:#15110f;--hueco:#4a403b;--luz:#faf1e0;--boton:#15110f;--boton-txt:#faf1e0;--linea:#dfcdb8}
+/* Safari en iPhone pinta la franja de la hora con el fondo de html y body: han de ser del color del menú. El teja va en main. */
+html{background:var(--fondo)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.5 "Public Sans",Arial,sans-serif;overflow-x:clip}
 h1,h2,h3,.panel b{font-family:"League Gothic","Arial Narrow",Impact,sans-serif;font-weight:400;line-height:1.05;text-transform:uppercase;letter-spacing:.01em;margin:0;text-wrap:balance}
@@ -16,7 +18,7 @@ p{margin:0;max-width:60ch}a{color:inherit}
 .panel b{display:block;font-size:30px}
 .off{fill:var(--hueco)}.on{fill:var(--luz)}
 @media(hover:hover){.panel:hover .off{fill:var(--teja)}}@media(hover:none){.panel:active .off,.panel.marcado .off{fill:var(--teja)}}.panel:focus-visible{position:relative;z-index:1}
-body.portada{background:var(--teja)}#cab{background:var(--teja);color:var(--tinta)}#cab h2{color:var(--fondo)}
+body.portada main{background:var(--teja);min-height:calc(100vh - 60px)}#cab{background:var(--teja);color:var(--tinta)}#cab h2{color:var(--fondo)}
 #cab .ancho{padding-block:20px 28px}
 #cab a{display:inline-flex;align-items:center;min-height:44px}
 #otros{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
