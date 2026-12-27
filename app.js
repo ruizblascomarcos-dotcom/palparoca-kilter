@@ -105,7 +105,7 @@ const V = {
     <nav id="puertas" aria-label="Qué quieres hacer"><a class="panel" href="#niveles">${luces(SUBE)}<b>Ver vías</b></a><a class="panel" href="#crear">${luces(MAS)}<b>Quiero crear una vía</b></a></nav></section>
     <section class="crema"><div class="ancho"><div id="sinbuscar">${!cargado ? espera : `
     <h2>Más utilizadas</h2>${masUsadas().length ? lista(masUsadas(), true) : '<p class="nada">Ninguna vía abierta en los últimos 7 días</p>'}
-    <h2>Últimas vías</h2>${vias.length ? lista(vias.slice(0, 6), true) : vacio("Aún no hay vías", "Sé la primera persona en subir una.")}`}</div></div></section>`;
+    <h2>Últimas vías creadas</h2>${vias.length ? lista(vias.slice(0, 6), true) : vacio("Aún no hay vías", "Sé la primera persona en subir una.")}`}</div></div></section>`;
   },
   niveles() {
     return `<section id="inicio" class="ancho"><div><h1 id="titulo" tabindex="-1">Elige tu nivel</h1>${buscador()}${porEstilo()}</div>
