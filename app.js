@@ -56,7 +56,8 @@ function buscar() {
   const r = vias.filter(v => { const t = llano(v.nombre + " " + v.autor); return (!estilo || v.estilo === estilo) && (!conFiltros || cumple(v)) && p.every(x => t.includes(x)); });
   $("hallado").innerHTML = `<p role="status">${r.length > TOPE ? `${cuantas(r.length)}. Salen las ${TOPE} más nuevas: escribe algo más para afinar.` : r.length ? cuantas(r.length) : conFiltros && FILTROS.some(([k]) => sel[k]?.size) ? "Ninguna vía con ese nombre y esos filtros." : !estilo ? "Ninguna vía con ese nombre. Prueba con menos letras." : p.length ? "Ninguna vía con ese nombre y ese estilo." : "Todavía no hay vías de este estilo."}</p>${r.length ? lista(r.slice(0, TOPE), true) : ""}`;
 }
-const masUsadas = () => vias.filter(v => v.clics > 0).sort((a, b) => b.clics - a.clics).slice(0, 6);
+// "semana": clics de los últimos 7 días.
+const masUsadas = () => vias.filter(v => v.semana > 0).sort((a, b) => b.semana - a.semana).slice(0, 6);
 const cab = (t, extra = "", antes = "") => `<div id="cab"><div class="ancho">${antes}<h2 id="titulo" tabindex="-1">${esc(t)}</h2>${extra}</div></div>`;
 const vacio = (t, p) => `<div id="vacio"><h3>${t}</h3>${p ? `<p>${p}</p>` : ""}</div>`;
 
@@ -103,7 +104,7 @@ const V = {
     return `<section id="puerta" class="ancho"><div><h1><img src="logo.png" alt="Palpa Roca" width="1000" height="310">por Marcos Ruiz</h1><p>Comparte con el roco las vías que creas en la Kilter</p></div>
     <nav id="puertas" aria-label="Qué quieres hacer"><a class="panel" href="#niveles">${luces(SUBE)}<b>Ver vías</b></a><a class="panel" href="#crear">${luces(MAS)}<b>Quiero crear una vía</b></a></nav></section>
     <section class="crema"><div class="ancho"><div id="sinbuscar">${!cargado ? espera : `
-    <h2>Más utilizadas</h2>${masUsadas().length ? lista(masUsadas(), true) : '<p class="nada">Aquí saldrán las vías que más veces se abran en Kilter.</p>'}
+    <h2>Más utilizadas</h2>${masUsadas().length ? lista(masUsadas(), true) : '<p class="nada">Ninguna vía abierta en los últimos 7 días</p>'}
     <h2>Últimas vías</h2>${vias.length ? lista(vias.slice(0, 6), true) : vacio("Aún no hay vías", "Sé la primera persona en subir una.")}`}</div></div></section>`;
   },
   niveles() {
@@ -197,7 +198,7 @@ document.addEventListener("click", async e => { const b = e.target.closest("[dat
 function contar(e) {
   const l = e.target.closest("a.ir"), v = l && viaDe(l.dataset.id);
   if (!v || e.button > 1) return;
-  v.clics++; D.contar(v.id).catch(console.error);
+  v.semana++; D.contar(v.id).catch(console.error);
 }
 document.addEventListener("click", contar); document.addEventListener("auxclick", contar);
 document.addEventListener("submit", async e => { const f = e.target; e.preventDefault(); const b = f.querySelector("button"); if (b.disabled) return; b.disabled = true; try { await listo; await FORM[f.dataset.f](Object.fromEntries(new FormData(f))); } catch (x) { error(x); } finally { b.disabled = false; } });

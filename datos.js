@@ -6,11 +6,12 @@ function datosSupabase(sb, url, clave) {
     async soyAdmin() { const { data } = await sb.auth.getSession(); return !!data.session && !!ok(await sb.rpc("soy_admin")); },
     // Supabase devuelve como mucho 1000 filas por petición: se piden por páginas.
     async leer() {
+      const semana = sb.rpc("clics_semana").then(({ data }) => new Map(data?.map(c => [c.via, c.n])));
       const todo = [];
       for (;;) {
         const filas = ok(await sb.from("vias").select("*").order("creado", { ascending: false }).order("id").range(todo.length, todo.length + 999));
         todo.push(...filas);
-        if (filas.length < 1000) return todo;
+        if (filas.length < 1000) { const s = await semana; return todo.map(v => ({ ...v, semana: s.get(v.id) ?? 0 })); }
       }
     },
     async crear(datos, clave) { return ok(await sb.rpc("crear_via", { datos, clave })); },
@@ -27,7 +28,7 @@ function datosSupabase(sb, url, clave) {
 function datosPrueba() {
   const K = "https://portal.kiltergrips.com/search/climbs?angle=20&climbUuid=f8ec6c6e-4247-4191-b9bf-0c59df72d297";
   let admin = false, n = 0;
-  const via = (autor, nombre, nivel, estilo, angulo) => ({ id: "v" + n++, autor, nombre, nivel, estilo, angulo, enlace: K, clics: 0 });
+  const via = (autor, nombre, nivel, estilo, angulo) => ({ id: "v" + n++, autor, nombre, nivel, estilo, angulo, enlace: K, semana: 0 });
   let t = [
     via("Leo de prueba", "Otra prueba de Leo", 6, "Dinámicos", 45),
     via("Ana de prueba", "Otra prueba de Ana", 7, "Dinámicos", 45), via("Noa de prueba", "Prueba de Noa", 3, "Resistencia", 15),
@@ -42,10 +43,10 @@ function datosPrueba() {
     prueba: true, publica, ver(quien) { admin = !!quien; },
     async soyAdmin() { return admin; },
     async leer() { return t.map(v => ({ ...v })); },
-    async crear(v) { const id = crypto.randomUUID(); t.unshift({ id, clics: 0, ...v }); return id; },
+    async crear(v) { const id = crypto.randomUUID(); t.unshift({ id, semana: 0, ...v }); return id; },
     async cambiar(id, v) { Object.assign(t.find(x => x.id === id), v); },
     async borrar(id) { t = t.filter(v => v.id !== id); },
-    async contar(id) { t.find(v => v.id === id).clics++; },
+    async contar(id) { t.find(v => v.id === id).semana++; },
     async entrar() { if (publica) throw new Error("Invalid login"); admin = true; },
     async salir() { admin = false; },
   };

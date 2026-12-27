@@ -10,7 +10,7 @@ create table public.vias (
   angulo int not null check (angulo between 0 and 70 and angulo % 5 = 0),
   enlace text not null check (char_length(enlace) < 400 and enlace ~ '^https://([a-z0-9-]+\.)*(kiltergrips|kilterboardapp)\.com/'),
   creado timestamptz not null default now(),
-  clics int not null default 0 -- veces que se ha pulsado "Abrir en Kilter"
+  clics int not null default 0 -- veces que se ha pulsado "Abrir en Kilter" desde siempre
 );
 
 -- Quién puede corregir y borrar vías. Se rellena a mano (ver el final).
@@ -27,11 +27,31 @@ language sql stable security definer set search_path = '' as $$
   select count(*) < 40 from public.vias where creado > now() - interval '1 hour'
 $$;
 
--- Suma un clic a una vía. Es la única forma de cambiar "clics" desde la web.
+-- Clics de cada vía por día, para "Más utilizadas" de los últimos 7 días. No guarda quién pulsa.
+create table public.clics_dia (
+  via uuid references public.vias on delete cascade,
+  dia date not null default (now() at time zone 'Europe/Madrid')::date,
+  n int not null default 1,
+  primary key (via, dia)
+);
+alter table public.clics_dia enable row level security;
+revoke all on public.clics_dia from anon, authenticated;
+
+-- Suma un clic a una vía, al total y al día de hoy. Es la única forma de cambiar los clics desde la web.
 create function public.contar_clic(via uuid) returns void
 language sql security definer set search_path = '' as $$
-  update public.vias set clics = clics + 1 where id = via
+  update public.vias set clics = clics + 1 where id = contar_clic.via;
+  insert into public.clics_dia as c (via) select v.id from public.vias v where v.id = contar_clic.via
+    on conflict (via, dia) do update set n = c.n + 1;
 $$;
+
+-- Clics de los últimos 7 días, contando hoy.
+create function public.clics_semana() returns table (via uuid, n bigint)
+language sql stable security definer set search_path = '' as $$
+  select c.via, sum(c.n) from public.clics_dia c where c.dia > (now() at time zone 'Europe/Madrid')::date - 7 group by c.via
+$$;
+revoke execute on function public.clics_semana() from public, anon, authenticated;
+grant execute on function public.clics_semana() to anon, authenticated;
 
 revoke all on public.vias, public.admins from anon, authenticated;
 revoke execute on function public.soy_admin(), public.cabe_otra(), public.contar_clic(uuid) from public, anon, authenticated;
