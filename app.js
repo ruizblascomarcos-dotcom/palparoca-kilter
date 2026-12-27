@@ -95,7 +95,7 @@ function filtrada(x, conNivel, siVacio, soloLista) {
   ${r.length ? lista(r, conNivel) : vacio("Ninguna vía con esos filtros", pista(x))}`;
   rehacer = () => filtrada(x, conNivel, siVacio, true);
   if (soloLista) return estado;
-  return `<div id="filtros"><fieldset><legend>Estilo</legend><div class="ops">${ESTILOS.map(v => `<button data-a="filtro" data-v="${v}" aria-pressed="false">${v}</button>`).join("")}</div><select id="estilofil" aria-label="Estilo"><option value="">Todos</option>${ESTILOS.map(v => `<option>${v}</option>`).join("")}</select></fieldset><fieldset><legend>Ángulo del muro</legend><button class="desp" data-a="angulo" aria-expanded="false">Todos</button>${pared(-5, true, angulos(x))}</fieldset></div><div id="res">${estado}</div>`;
+  return `<div id="filtros"><fieldset><legend>Estilo</legend><div class="ops">${ESTILOS.map(v => `<button data-a="filtro" data-v="${v}" aria-pressed="false">${v}</button>`).join("")}</div><select id="estilofil" aria-label="Estilo"><option value="">Todos</option>${ESTILOS.map(v => `<option>${v}</option>`).join("")}</select></fieldset><fieldset><legend>Ángulo</legend><button class="desp" data-a="angulo" aria-expanded="false">Todos</button>${pared(-5, true, angulos(x))}</fieldset></div><div id="res">${estado}</div>`;
 }
 
 const V = {
