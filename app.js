@@ -104,7 +104,7 @@ const V = {
     return `<section id="puerta" class="ancho"><div><h1><img src="logo.png" alt="Palpa Roca" width="1000" height="310">por Marcos Ruiz</h1><p>Comparte con el roco las vías que creas en la Kilter</p></div>
     <nav id="puertas" aria-label="Qué quieres hacer"><a class="panel" href="#niveles">${luces(SUBE)}<b>Ver vías</b></a><a class="panel" href="#crear">${luces(MAS)}<b>Quiero crear una vía</b></a></nav></section>
     <section class="crema"><div class="ancho"><div id="sinbuscar">${!cargado ? espera : `
-    <h2>Más utilizadas</h2>${masUsadas().length ? lista(masUsadas(), true) : '<p class="nada">Ninguna vía abierta en los últimos 7 días</p>'}
+    <h2>Vías más populares</h2>${masUsadas().length ? lista(masUsadas(), true) : '<p class="nada">Ninguna vía abierta en los últimos 7 días</p>'}
     <h2>Últimas vías creadas</h2>${vias.length ? lista(vias.slice(0, 6), true) : vacio("Aún no hay vías", "Sé la primera persona en subir una.")}`}</div></div></section>`;
   },
   niveles() {
@@ -194,7 +194,7 @@ const FORM = {
   async entrar(d) { await D.entrar(d.email, d.clave); await cargar(); if (!admin) { await D.salir(); return aviso("Esa cuenta no puede corregir vías."); } pintar(); },
 };
 document.addEventListener("click", async e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; b.disabled = true; try { await ACC[b.dataset.a](b); } catch (x) { error(x); } finally { b.disabled = false; } });
-// Cada pulsación de "Abrir en Kilter" cuenta para "Más utilizadas" (también con el botón central del ratón).
+// Cada pulsación de "Abrir en Kilter" cuenta para "Vías más populares" (también con el botón central del ratón).
 function contar(e) {
   const l = e.target.closest("a.ir"), v = l && viaDe(l.dataset.id);
   if (!v || e.button > 1) return;

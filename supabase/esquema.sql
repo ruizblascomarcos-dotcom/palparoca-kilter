@@ -27,7 +27,7 @@ language sql stable security definer set search_path = '' as $$
   select count(*) < 40 from public.vias where creado > now() - interval '1 hour'
 $$;
 
--- Clics de cada vía por día, para "Más utilizadas" de los últimos 7 días. No guarda quién pulsa.
+-- Clics de cada vía por día, para "Vías más populares" de los últimos 7 días. No guarda quién pulsa.
 create table public.clics_dia (
   via uuid references public.vias on delete cascade,
   dia date not null default (now() at time zone 'Europe/Madrid')::date,
