@@ -95,12 +95,12 @@ const V = {
   },
   form(v, nivel) {
     const ops = (k, o) => `<select id="${k}" name="${k}" required><option value="">Elige</option>${o.map(x => `<option value="${x}"${(v ?? { nivel })[k] === x ? " selected" : ""}>${x}</option>`).join("")}</select>`;
-    return `<form data-f="via"><label>Enlace de Kilter<input id="enlace" name="enlace" type="text" inputmode="url" autocapitalize="off" autocomplete="off" required maxlength="1000" placeholder="Pega aquí lo que copias de Kilter" value="${esc(v?.enlace ?? "")}"><small>En la app de Kilter, abre tu vía, pulsa compartir y pega aquí el mensaje entero. Nos quedamos solo con el enlace.</small></label>
+    return `<form data-f="via"><label>Enlace de Kilter<input id="enlace" name="enlace" type="text" inputmode="url" autocapitalize="off" autocomplete="off" required maxlength="1000" placeholder="Pega aquí lo que copias de Kilter" value="${esc(v?.enlace ?? "")}"><small>En la app de Kilter, abre tu vía, pulsa compartir y pega aquí el mensaje entero.</small></label>
     <label>Nombre de la vía<input id="nombre" name="nombre" required minlength="2" maxlength="60" value="${esc(v?.nombre ?? "")}"></label>
-    <div class="par"><label>Nivel del rocódromo${ops("nivel", N)}<small>El que tú crees que es, del 1 al 9.</small></label><label>Tu nombre<input id="autor" name="autor" required minlength="2" maxlength="30" autocomplete="nickname" value="${esc(v?.autor ?? recordado())}"><small>Saldrá junto a la vía.</small></label></div>
+    <div class="par"><label>Nivel del rocódromo${ops("nivel", N)}</label><label>Tu nombre<input id="autor" name="autor" required minlength="2" maxlength="30" autocomplete="nickname" value="${esc(v?.autor ?? recordado())}"></label></div>
     <fieldset><legend>Ángulo del muro</legend>${pared(v?.angulo ?? 20, false)}</fieldset>
-    <label>Estilo (opcional)<select id="estilo" name="estilo"><option value="">No lo sé</option>${ESTILOS.map(x => `<option${v?.estilo === x ? " selected" : ""}>${x}</option>`).join("")}</select></label>
-    ${v ? "" : "<small>Si te equivocas, podrás editarla o borrarla desde este mismo navegador.</small>"}<button>${v ? "Guardar cambios" : "Subir vía"}</button></form>`;
+    <label>Estilo<select id="estilo" name="estilo"><option value="">No lo sé</option>${ESTILOS.map(x => `<option${v?.estilo === x ? " selected" : ""}>${x}</option>`).join("")}</select></label>
+    <button>${v ? "Guardar cambios" : "Subir vía"}</button></form>`;
   },
   crear(n) { return cab("Quiero crear una vía") + `<div class="ancho">${V.form(null, +n.replace("-", ""))}</div>`; },
   editar(id) { const v = viaDe(id); return v && puede(id) ? cab("Editar vía") + `<div class="ancho">${V.form(v)}</div>` : V.marcos(); },
