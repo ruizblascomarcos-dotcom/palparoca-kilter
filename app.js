@@ -11,9 +11,6 @@ const luces = filas => `<svg viewBox="0 0 136 112" aria-hidden="true">${filas.ma
 const SUBE = ["00000000000", "00000001000", "00000100000", "00000001000", "00001000000", "00000010000", "00010000000", "00000100000", "00000000000"];
 const MAS = ["00000000000", "00000100000", "00000100000", "00000100000", "00111111100", "00000100000", "00000100000", "00000100000", "00000000000"];
 
-// Flecha de luces para volver atrás.
-const FLECHA = `<svg viewBox="0 0 76 64" aria-hidden="true">${["001000", "010000", "111111", "010000", "001000"].map((f, y) => [...f].map((c, x) => { const k = (x * 7 + y * 5) % 11; return `<path class="${c === "1" ? "on" : "off"}" d="${PRESA[k % 3]}" transform="translate(${x * 12 + 8} ${y * 12 + 8}) rotate(${k * 33}) scale(${c === "1" ? 1.3 : .5})"/>`; }).join("")).join("")}</svg>`;
-
 const N = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const ESTILOS = ["Dinámicos", "Coordinación", "Fuerza/Bloqueos", "Resistencia"]; // si cambian, cambiar también la regla de "estilo" en la base de datos
 const FILTROS = [["estilo"], ["angulo"]];
@@ -93,7 +90,7 @@ const V = {
   },
   nivel(n) {
     n = +n; const x = vias.filter(v => v.nivel === n);
-    return cab("Nivel " + n, `<nav id="otros" aria-label="Cambiar de nivel">${N.map(i => `<a href="#nivel-${i}" aria-label="Nivel ${i}"${i === n ? ' aria-current="page"' : ""}>${i}</a>`).join("")}</nav><div class="fila"><a class="abrir" style="padding-inline:14px" href="#crear-${n}">Añadir una vía de nivel ${n}</a></div>`, `<a class="volver" href="#niveles">${FLECHA}Todos los niveles</a>`) +
+    return cab("Nivel " + n, `<nav id="otros" aria-label="Cambiar de nivel">${N.map(i => `<a href="#nivel-${i}" aria-label="Nivel ${i}"${i === n ? ' aria-current="page"' : ""}>${i}</a>`).join("")}</nav><div class="fila"><a class="abrir" style="padding-inline:14px" href="#crear-${n}">Añadir una vía de nivel ${n}</a></div>`, `<a class="volver" href="#niveles">Todos los niveles</a>`) +
     `<div class="ancho">${filtrada(x, false, vacio("Todavía no hay vías en este nivel", `<a href="#crear-${n}">Sube la primera</a>.`))}</div>`;
   },
   form(v, nivel) {
