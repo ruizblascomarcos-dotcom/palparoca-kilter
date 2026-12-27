@@ -39,19 +39,21 @@ const ficha = (v, conNivel) => `<li${conNivel ? "" : ' class="sin"'}>${conNivel 
   ${puede(v.id) ? `<div class="corregir"><a class="txt" href="#editar-${esc(v.id)}">Editar</a><button class="txt" data-a="borrar" data-id="${esc(v.id)}">Borrar</button></div>` : ""}</li>`;
 const lista = (x, conNivel) => `<ul class="vias">${x.map(v => ficha(v, conNivel)).join("")}</ul>`;
 
-// Buscador por nombre de vía o de quien la subió, sin distinguir tildes ni mayúsculas.
-// Mientras hay texto, los resultados sustituyen a lo que haya en #sinbuscar.
+// Buscador por nombre de vía o de quien la subió, sin distinguir tildes ni mayúsculas. En "Vías" se combina con el desplegable de estilo.
+// Mientras hay texto o estilo elegido, los resultados sustituyen a lo que haya en #sinbuscar.
 const llano = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const TOPE = 60;
 const buscador = () => `<label class="busca">Buscador de vías<input id="busca" type="search" autocomplete="off" enterkeyhint="search" placeholder="Nombre/Creador"></label>`;
-function buscar(texto) {
+const porEstilo = () => `<label class="busca">Estilo<select id="porestilo"><option value="">Todos</option>${ESTILOS.map(x => `<option>${x}</option>`).join("")}</select></label>`;
+function buscar() {
   if (!cargado) return;
-  const p = llano(texto).split(/\s+/).filter(Boolean);
-  $("sinbuscar").hidden = p.length > 0; $("hallado").hidden = !p.length;
-  $("hallado").closest("section")?.classList.toggle("buscando", p.length > 0);
-  if (!p.length) return $("hallado").innerHTML = "";
-  const r = vias.filter(v => { const t = llano(v.nombre + " " + v.autor); return p.every(x => t.includes(x)); });
-  $("hallado").innerHTML = `<p role="status">${r.length > TOPE ? `${cuantas(r.length)}. Salen las ${TOPE} más nuevas: escribe algo más para afinar.` : r.length ? cuantas(r.length) : "Ninguna vía con ese nombre. Prueba con menos letras."}</p>${r.length ? lista(r.slice(0, TOPE), true) : ""}`;
+  const texto = $("busca").value, estilo = $("porestilo")?.value;
+  const p = llano(texto).split(/\s+/).filter(Boolean), activo = p.length > 0 || !!estilo;
+  $("sinbuscar").hidden = activo; $("hallado").hidden = !activo;
+  $("hallado").closest("section")?.classList.toggle("buscando", activo);
+  if (!activo) return $("hallado").innerHTML = "";
+  const r = vias.filter(v => { const t = llano(v.nombre + " " + v.autor); return (!estilo || v.estilo === estilo) && p.every(x => t.includes(x)); });
+  $("hallado").innerHTML = `<p role="status">${r.length > TOPE ? `${cuantas(r.length)}. Salen las ${TOPE} más nuevas: escribe algo más para afinar.` : r.length ? cuantas(r.length) : !estilo ? "Ninguna vía con ese nombre. Prueba con menos letras." : p.length ? "Ninguna vía con ese nombre y ese estilo." : "Todavía no hay vías de este estilo."}</p>${r.length ? lista(r.slice(0, TOPE), true) : ""}`;
 }
 const masUsadas = () => vias.filter(v => v.clics > 0).sort((a, b) => b.clics - a.clics).slice(0, 6);
 const cab = (t, extra = "", antes = "") => `<div id="cab"><div class="ancho">${antes}<h2 id="titulo" tabindex="-1">${esc(t)}</h2>${extra}</div></div>`;
@@ -88,7 +90,7 @@ const V = {
     <h2>Últimas vías</h2>${vias.length ? lista(vias.slice(0, 6), true) : vacio("Aún no hay vías", "Sé la primera persona en subir una.")}`}</div></div></section>`;
   },
   niveles() {
-    return `<section id="inicio" class="ancho"><div><h1 id="titulo" tabindex="-1">Elige tu nivel</h1><p>Entra en un nivel, busca una vía que te guste y ábrela en la Kilter Board para probarla.</p>${buscador()}</div>
+    return `<section id="inicio" class="ancho"><div><h1 id="titulo" tabindex="-1">Elige tu nivel</h1>${buscador()}${porEstilo()}</div>
     <div id="hallado" hidden></div><div id="sinbuscar">${espera}<nav id="muro" aria-label="Niveles">${N.map(n => { const t = vias.filter(v => v.nivel === n).length; return `<a class="panel" href="#nivel-${n}">${dibujo(n)}<b>Nivel ${n}</b><span>${!cargado ? "&nbsp;" : t ? cuantas(t) : "Sin vías aún"}</span></a>`; }).join("")}</nav></div></section>`;
   },
   nivel(n) {
@@ -130,13 +132,13 @@ function barra(v) {
 // Al terminar la carga se rellena solo el hueco de las vías, sin tocar lo que ya se esté escribiendo.
 function rellenar() {
   if (ruta.startsWith("crear")) return barra("crear");
-  const texto = $("busca")?.value, hueco = $("sinbuscar");
+  const hueco = $("sinbuscar");
   if (!hueco) return pintar();
   const nuevo = document.createElement("template"), { vista, arg } = trozos();
   nuevo.innerHTML = V[vista](arg);
   hueco.replaceChildren(...nuevo.content.getElementById("sinbuscar").childNodes);
   barra(vista);
-  if (texto) buscar(texto);
+  buscar();
 }
 function ir() { ruta = decodeURIComponent(location.hash.slice(1)); sel = {}; pintar(); scrollTo(0, 0); $("titulo")?.focus({ preventScroll: true }); }
 const a = h => { if (location.hash === "#" + h) return ir(); location.hash = h; };
@@ -176,7 +178,7 @@ function contar(e) {
 document.addEventListener("click", contar); document.addEventListener("auxclick", contar);
 document.addEventListener("submit", async e => { const f = e.target; e.preventDefault(); const b = f.querySelector("button"); if (b.disabled) return; b.disabled = true; try { await listo; await FORM[f.dataset.f](Object.fromEntries(new FormData(f))); } catch (x) { error(x); } finally { b.disabled = false; } });
 document.addEventListener("input", e => {
-  if (e.target.id === "busca") return buscar(e.target.value);
+  if (e.target.id === "busca" || e.target.id === "porestilo") return buscar();
   // El enlace de Kilter lleva el ángulo (…?angle=20…): se pone solo al pegarlo.
   if (e.target.id === "enlace") { const u = soloEnlace(e.target.value); if (/^https:/.test(u) && u !== e.target.value) e.target.value = u; const g = /[?&]angle=(\d+)/.exec(e.target.value); if (g && g[1] <= 70 && g[1] % 5 === 0) { $("angulo").value = g[1]; inclinar($("angulo")); } return; }
   if (e.target.id !== "angulo") return; const v = inclinar(e.target); if (e.target.form) return; sel.angulo = new Set(v < 0 ? [] : [String(v)]); $("res").innerHTML = rehacer(); });
