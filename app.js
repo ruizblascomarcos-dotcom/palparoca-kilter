@@ -46,7 +46,7 @@ const TOPE = 60;
 const buscador = () => `<label class="busca">Buscador de vías<input id="busca" type="search" autocomplete="off" enterkeyhint="search" placeholder="Nombre/Creador"></label>`;
 const porEstilo = () => `<label class="busca">Estilo<select id="porestilo"><option value="">Todos</option>${ESTILOS.map(x => `<option>${x}</option>`).join("")}</select></label>`;
 function buscar() {
-  if (!cargado) return;
+  if (!cargado || !$("busca")) return;
   const texto = $("busca").value, estilo = $("porestilo")?.value;
   const p = llano(texto).split(/\s+/).filter(Boolean), activo = p.length > 0 || !!estilo;
   $("sinbuscar").hidden = activo; $("hallado").hidden = !activo;
@@ -102,7 +102,7 @@ const V = {
   inicio() {
     return `<section id="puerta" class="ancho"><div><h1><img src="logo.png" alt="Palpa Roca" width="1000" height="310">por Marcos Ruiz</h1><p>Comparte con el roco las vías que creas en la Kilter</p></div>
     <nav id="puertas" aria-label="Qué quieres hacer"><a class="panel" href="#niveles">${luces(SUBE)}<b>Ver vías</b></a><a class="panel" href="#crear">${luces(MAS)}<b>Quiero crear una vía</b></a></nav></section>
-    <section class="crema"><div class="ancho">${buscador()}<div id="hallado" hidden></div><div id="sinbuscar">${!cargado ? espera : `
+    <section class="crema"><div class="ancho"><div id="sinbuscar">${!cargado ? espera : `
     <h2>Más utilizadas</h2>${masUsadas().length ? lista(masUsadas(), true) : '<p class="nada">Aquí saldrán las vías que más veces se abran en Kilter.</p>'}
     <h2>Últimas vías</h2>${vias.length ? lista(vias.slice(0, 6), true) : vacio("Aún no hay vías", "Sé la primera persona en subir una.")}`}</div></div></section>`;
   },
