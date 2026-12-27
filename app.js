@@ -17,7 +17,6 @@ const FILTROS = [["estilo"], ["angulo"]];
 let D, vias = [], admin = false, ruta = "", sel = {}, sinAbrir = null;
 
 const cuantas = n => n === 1 ? "1 vía" : n + " vías";
-const veces = n => n === 1 ? "Abierta 1 vez" : `Abierta ${n} veces`;
 const viaDe = id => vias.find(v => v.id === id);
 // Kilter comparte "Check out this climb! https://…": se queda solo el enlace.
 const soloEnlace = t => (/https:\/\/([a-z0-9-]+\.)*(kiltergrips|kilterboardapp)\.com\/[^\s"'<>]*/i.exec(t)?.[0] ?? t.trim()).replaceAll("&amp;", "&");
@@ -32,11 +31,11 @@ async function cargar() { admin = await D.soyAdmin(); vias = await D.leer(); }
 
 // Ficha: panel negro con el nivel en luces, el nombre en grande y la inclinación del muro.
 const inclinacion = a => { const r = a * Math.PI / 180; return `<svg viewBox="0 0 70 62" aria-hidden="true"><path d="M4 58H66" stroke="var(--suave)" stroke-width="3" stroke-linecap="round"/><path d="M8 56L${8 + 50 * Math.sin(r)} ${56 - 50 * Math.cos(r)}" stroke="var(--luz)" stroke-width="6" stroke-linecap="round"/></svg>`; };
-const ficha = (v, conNivel, conClics) => `<li${conNivel ? "" : ' class="sin"'}>${conNivel ? `<div class="num">${dibujo(v.nivel)}<span class="oculto">Nivel ${esc(v.nivel)}</span></div>` : ""}<div class="quien"><h3>${esc(v.nombre)}</h3><p>${esc(v.autor)}</p>${v.estilo ? `<small>${esc(v.estilo)}</small>` : ""}${conClics ? `<small>${veces(v.clics)}</small>` : ""}</div>
+const ficha = (v, conNivel) => `<li${conNivel ? "" : ' class="sin"'}>${conNivel ? `<div class="num">${dibujo(v.nivel)}<span class="oculto">Nivel ${esc(v.nivel)}</span></div>` : ""}<div class="quien"><h3>${esc(v.nombre)}</h3><p>${esc(v.autor)}</p>${v.estilo ? `<small>${esc(v.estilo)}</small>` : ""}</div>
   <div class="grados">${inclinacion(+v.angulo)}<b>${esc(v.angulo)}°</b></div>
   <a class="ir" data-id="${esc(v.id)}" href="${/^https:\/\//.test(v.enlace) ? esc(v.enlace) : "#"}" target="_blank" rel="noopener" aria-label="Abrir ${esc(v.nombre)} en Kilter">Abrir en Kilter</a>
   ${puede(v.id) ? `<div class="corregir"><a class="txt" href="#editar-${esc(v.id)}">Editar</a><button class="txt" data-a="borrar" data-id="${esc(v.id)}">Borrar</button></div>` : ""}</li>`;
-const lista = (x, conNivel, conClics) => `<ul class="vias">${x.map(v => ficha(v, conNivel, conClics)).join("")}</ul>`;
+const lista = (x, conNivel) => `<ul class="vias">${x.map(v => ficha(v, conNivel)).join("")}</ul>`;
 
 // Buscador por nombre de vía o de quien la subió, sin distinguir tildes ni mayúsculas.
 // Mientras hay texto, los resultados sustituyen a lo que haya en #sinbuscar.
@@ -82,7 +81,7 @@ const V = {
     return `<section id="puerta" class="ancho"><div><h1><img src="logo.png" alt="Palpa Roca" width="1000" height="310">por Marcos Ruiz</h1><p>Las vías de la Kilter que creamos en el rocódromo, guardadas y ordenadas por nivel.</p></div>
     <nav id="puertas" aria-label="Qué quieres hacer"><a class="panel" href="#niveles">${luces(SUBE)}<b>Ver vías</b><span>${vias.length ? cuantas(vias.length) + ", del nivel 1 al 9" : "Del nivel 1 al 9"}</span></a><a class="panel" href="#crear">${luces(MAS)}<b>Quiero crear una vía</b><span>Sin cuenta, solo con tu nombre</span></a></nav></section>
     <section class="crema"><div class="ancho">${buscador()}<div id="hallado" hidden></div><div id="sinbuscar">
-    <h2>Más utilizadas</h2>${masUsadas().length ? lista(masUsadas(), true, true) : '<p class="nada">Aquí saldrán las vías que más veces se abran en Kilter.</p>'}
+    <h2>Más utilizadas</h2>${masUsadas().length ? lista(masUsadas(), true) : '<p class="nada">Aquí saldrán las vías que más veces se abran en Kilter.</p>'}
     <h2>Últimas vías</h2>${vias.length ? lista(vias.slice(0, 6), true) : vacio("Aún no hay vías", "Sé la primera persona en subir una.")}</div></div></section>`;
   },
   niveles() {

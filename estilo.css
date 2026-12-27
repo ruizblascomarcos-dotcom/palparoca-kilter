@@ -16,7 +16,7 @@ p{margin:0;max-width:60ch}a{color:inherit}
 .panel b{display:block;font-size:30px}.panel span{font-size:15px;color:#d8c9b8}
 .off{fill:var(--hueco)}.on{fill:var(--luz)}
 .panel:hover .off{fill:var(--teja)}.panel:focus-visible{position:relative;z-index:1}
-body.portada{background:var(--teja)}body.portada footer{color:var(--tinta);border-color:var(--tinta)}#cab{background:var(--teja);color:var(--tinta)}#cab h2{color:var(--fondo)}
+body.portada{background:var(--teja)}#cab{background:var(--teja);color:var(--tinta)}#cab h2{color:var(--fondo)}
 #cab .ancho{padding-block:20px 28px}
 #cab a{display:inline-flex;align-items:center;min-height:44px}
 #otros{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
@@ -37,7 +37,6 @@ button,.abrir{font:600 16px/1.2 "Public Sans",Arial,sans-serif;min-height:44px;b
 .abrir{display:inline-flex;align-items:center;background:var(--boton);color:var(--boton-txt);text-decoration:none}
 .ej{font:600 14px/1 "Public Sans",Arial,sans-serif;border:1px solid;border-radius:3px;padding:4px 7px;margin-left:8px;vertical-align:middle;display:inline-block}
 #vacio{padding:40px 0}#vacio p{margin-top:8px}
-footer{border-top:1px solid var(--linea);color:var(--suave);font-size:15px}footer .ancho{padding-block:24px}
 @media(min-width:761px){#muro{width:min(100%,calc(66vh + 40px));min-width:420px;justify-self:end}}@media(max-width:760px){.ej{display:table;margin:6px 0 0}#otros a{width:calc((100% - 48px)/9)}#inicio{grid-template-columns:minmax(0,1fr)}#inicio p{margin-top:10px;font-size:17px}.panel b{font-size:25px}.panel span{font-size:14px}}
 
 /* Comunidad */
@@ -77,7 +76,7 @@ form>button{justify-self:start}
 @media(max-width:760px){.dos{grid-template-columns:minmax(0,1fr)}.grande{grid-template-columns:90px minmax(0,1fr);gap:18px}#barra nav{gap:0 18px}.tabs button{flex:1;padding:10px 8px}}
 h1 img{display:block;width:100%;max-width:560px;height:auto;margin-bottom:14px}
 #filtros{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}@media(max-width:760px){#filtros{grid-template-columns:minmax(0,1fr)}}
-#pend{background:var(--linea)}footer a{display:inline-flex;align-items:center;min-height:44px;margin-left:12px}
+#pend{background:var(--linea)}
 
 /* Selector de ángulo: la pared se inclina al mover la línea */
 #filtros{align-items:start}

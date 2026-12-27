@@ -1,6 +1,6 @@
 # Palpa Roca por Marcos Ruiz
 
-Web no oficial con las vías de la Kilter Board del rocódromo Palpa Roca, ordenadas por nivel (1 a 9).
+Web con las vías de la Kilter Board del rocódromo Palpa Roca, ordenadas por nivel (1 a 9).
 Cualquiera puede añadir la suya sin registrarse.
 
 Es una web estática, sin paso de compilación: Vercel publica los archivos tal cual (preset "Other").
