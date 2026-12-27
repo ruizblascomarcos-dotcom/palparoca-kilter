@@ -52,8 +52,9 @@ function buscar() {
   $("sinbuscar").hidden = activo; $("hallado").hidden = !activo;
   $("hallado").closest("section")?.classList.toggle("buscando", activo);
   if (!activo) return $("hallado").innerHTML = "";
-  const r = vias.filter(v => { const t = llano(v.nombre + " " + v.autor); return (!estilo || v.estilo === estilo) && p.every(x => t.includes(x)); });
-  $("hallado").innerHTML = `<p role="status">${r.length > TOPE ? `${cuantas(r.length)}. Salen las ${TOPE} más nuevas: escribe algo más para afinar.` : r.length ? cuantas(r.length) : !estilo ? "Ninguna vía con ese nombre. Prueba con menos letras." : p.length ? "Ninguna vía con ese nombre y ese estilo." : "Todavía no hay vías de este estilo."}</p>${r.length ? lista(r.slice(0, TOPE), true) : ""}`;
+  const conFiltros = !!$("filtros")?.offsetParent; // si están a la vista, también cuentan al buscar
+  const r = vias.filter(v => { const t = llano(v.nombre + " " + v.autor); return (!estilo || v.estilo === estilo) && (!conFiltros || cumple(v)) && p.every(x => t.includes(x)); });
+  $("hallado").innerHTML = `<p role="status">${r.length > TOPE ? `${cuantas(r.length)}. Salen las ${TOPE} más nuevas: escribe algo más para afinar.` : r.length ? cuantas(r.length) : conFiltros && FILTROS.some(([k]) => sel[k]?.size) ? "Ninguna vía con ese nombre y esos filtros." : !estilo ? "Ninguna vía con ese nombre. Prueba con menos letras." : p.length ? "Ninguna vía con ese nombre y ese estilo." : "Todavía no hay vías de este estilo."}</p>${r.length ? lista(r.slice(0, TOPE), true) : ""}`;
 }
 const masUsadas = () => vias.filter(v => v.clics > 0).sort((a, b) => b.clics - a.clics).slice(0, 6);
 const cab = (t, extra = "", antes = "") => `<div id="cab"><div class="ancho">${antes}<h2 id="titulo" tabindex="-1">${esc(t)}</h2>${extra}</div></div>`;
@@ -71,14 +72,30 @@ const angulos = x => [...new Set(x.map(v => +v.angulo))].sort((a, b) => a - b);
 const pista = x => { const g = angulos(x).map(a => a + "°"); return "Hay vías a " + (g.length > 1 ? g.slice(0, -1).join(", ") + " y " + g.at(-1) : g[0]) + "."; };
 
 let rehacer;
+// En el móvil los filtros son dos desplegables bajo el buscador; en pantallas anchas van abiertos encima de la lista.
+const movil = matchMedia("(max-width:760px)");
+const cumple = v => FILTROS.every(([k]) => !sel[k]?.size || sel[k].has(String(v[k])));
+function colocar() {
+  const f = $("filtros");
+  if (!f) return;
+  if (movil.matches) document.querySelector("#cab .busca").after(f); else $("sinbuscar").prepend(f);
+  abrirAngulo(false); buscar();
+}
+function abrirAngulo(si) { const b = document.querySelector(".desp"); if (!b) return; b.setAttribute("aria-expanded", si); $("filtros").classList.toggle("abierto", si); }
+function ponEstilo(v) {
+  sel.estilo = new Set(v ? [v] : []); $("estilofil").value = v;
+  for (const b of document.querySelectorAll(".ops button")) b.setAttribute("aria-pressed", b.dataset.v === v);
+  refiltrar();
+}
+function refiltrar() { $("res").innerHTML = rehacer(); buscar(); }
 function filtrada(x, conNivel, siVacio, soloLista) {
   if (!x.length) return siVacio;
-  const r = x.filter(v => FILTROS.every(([k]) => !sel[k]?.size || sel[k].has(String(v[k])))), f = FILTROS.some(([k]) => sel[k]?.size);
+  const r = x.filter(cumple), f = FILTROS.some(([k]) => sel[k]?.size);
   const estado = `<div id="estado"><span role="status">${f ? `${r.length} de ${cuantas(x.length)}` : cuantas(x.length)}</span>${f ? '<button class="txt" data-a="limpiar">Quitar filtros</button>' : ""}</div>
   ${r.length ? lista(r, conNivel) : vacio("Ninguna vía con esos filtros", pista(x))}`;
   rehacer = () => filtrada(x, conNivel, siVacio, true);
   if (soloLista) return estado;
-  return `<div id="filtros"><fieldset><legend>Estilo</legend><div class="ops">${ESTILOS.map(v => `<button data-a="filtro" data-v="${v}" aria-pressed="false">${v}</button>`).join("")}</div></fieldset><fieldset><legend>Ángulo del muro</legend>${pared(-5, true, angulos(x))}</fieldset></div><div id="res">${estado}</div>`;
+  return `<div id="filtros"><fieldset><legend>Estilo</legend><div class="ops">${ESTILOS.map(v => `<button data-a="filtro" data-v="${v}" aria-pressed="false">${v}</button>`).join("")}</div><select id="estilofil" aria-label="Estilo"><option value="">Todos</option>${ESTILOS.map(v => `<option>${v}</option>`).join("")}</select></fieldset><fieldset><legend>Ángulo del muro</legend><button class="desp" data-a="angulo" aria-expanded="false">Todos</button>${pared(-5, true, angulos(x))}</fieldset></div><div id="res">${estado}</div>`;
 }
 
 const V = {
@@ -91,7 +108,7 @@ const V = {
   },
   niveles() {
     return `<section id="inicio" class="ancho"><div><h1 id="titulo" tabindex="-1">Elige tu nivel</h1>${buscador()}${porEstilo()}</div>
-    <div id="hallado" hidden></div><div id="sinbuscar">${espera}<nav id="muro" aria-label="Niveles">${N.map(n => `<a class="panel" href="#nivel-${n}">${dibujo(n)}<b>Nivel ${n}</b></a>`).join("")}</nav></div></section>`;
+    <div id="hallado" hidden></div><div id="sinbuscar">${espera}<nav id="muro" aria-label="Niveles">${N.map(n => `<a class="panel${marcado === "nivel-" + n ? " marcado" : ""}" href="#nivel-${n}">${dibujo(n)}<b>Nivel ${n}</b></a>`).join("")}</nav></div></section>`;
   },
   nivel(n) {
     n = +n; const x = vias.filter(v => v.nivel === n);
@@ -123,6 +140,7 @@ function trozos() {
 function pintar() {
   const { vista: v, arg } = trozos();
   $("v").innerHTML = V[v](arg);
+  colocar();
   document.body.classList.toggle("portada", v === "inicio" || v === "niveles");
   barra(v);
 }
@@ -138,9 +156,14 @@ function rellenar() {
   nuevo.innerHTML = V[vista](arg);
   hueco.replaceChildren(...nuevo.content.getElementById("sinbuscar").childNodes);
   barra(vista);
-  buscar();
+  colocar(); buscar();
 }
-function ir() { ruta = decodeURIComponent(location.hash.slice(1)); sel = {}; pintar(); scrollTo(0, 0); $("titulo")?.focus({ preventScroll: true }); }
+let marcado = ""; // último nivel abierto: en pantallas táctiles se queda encendido al volver a "Vías"
+function ir() {
+  const antes = ruta; ruta = decodeURIComponent(location.hash.slice(1));
+  if (antes.startsWith("nivel-")) marcado = antes; else if (antes === "" || antes === "inicio") marcado = "";
+  sel = {}; pintar(); scrollTo(0, 0); $("titulo")?.focus({ preventScroll: true });
+}
 const a = h => { if (location.hash === "#" + h) return ir(); location.hash = h; };
 
 let reloj;
@@ -149,7 +172,8 @@ function error(e) { console.error(e); aviso(/Invalid login/i.test(e?.message) ? 
 const seguro = b => { if (b === sinAbrir) { sinAbrir = null; return true; } sinAbrir = b; b.textContent = "¿Seguro? Pulsa otra vez"; return false; };
 
 const ACC = {
-  filtro(b) { const on = b.getAttribute("aria-pressed") !== "true"; for (const x of b.parentNode.children) x.setAttribute("aria-pressed", on && x === b); sel.estilo = new Set(on ? [b.dataset.v] : []); $("res").innerHTML = rehacer(); },
+  filtro(b) { ponEstilo(b.getAttribute("aria-pressed") === "true" ? "" : b.dataset.v); },
+  angulo(b) { abrirAngulo(b.getAttribute("aria-expanded") !== "true"); },
   limpiar() { sel = {}; pintar(); },
   async borrar(b) { if (!seguro(b)) return; const id = b.dataset.id; await D.borrar(id, claveDe(id)); delete mias[id]; guardarMias(); await cargar(); pintar(); aviso("Vía borrada."); },
   async salir() { await D.salir(); await cargar(); a("inicio"); },
@@ -178,10 +202,16 @@ function contar(e) {
 document.addEventListener("click", contar); document.addEventListener("auxclick", contar);
 document.addEventListener("submit", async e => { const f = e.target; e.preventDefault(); const b = f.querySelector("button"); if (b.disabled) return; b.disabled = true; try { await listo; await FORM[f.dataset.f](Object.fromEntries(new FormData(f))); } catch (x) { error(x); } finally { b.disabled = false; } });
 document.addEventListener("input", e => {
+  if (e.target.id === "estilofil") return ponEstilo(e.target.value);
   if (e.target.id === "busca" || e.target.id === "porestilo") return buscar();
   // El enlace de Kilter lleva el ángulo (…?angle=20…): se pone solo al pegarlo.
   if (e.target.id === "enlace") { const u = soloEnlace(e.target.value); if (/^https:/.test(u) && u !== e.target.value) e.target.value = u; const g = /[?&]angle=(\d+)/.exec(e.target.value); if (g && g[1] <= 70 && g[1] % 5 === 0) { $("angulo").value = g[1]; inclinar($("angulo")); } return; }
-  if (e.target.id !== "angulo") return; const v = inclinar(e.target); if (e.target.form) return; sel.angulo = new Set(v < 0 ? [] : [String(v)]); $("res").innerHTML = rehacer(); });
+  if (e.target.id !== "angulo") return; const v = inclinar(e.target); if (e.target.form) return; sel.angulo = new Set(v < 0 ? [] : [String(v)]); document.querySelector(".desp").textContent = rotulo(v); refiltrar(); });
+// El desplegable del ángulo se cierra al tocar fuera o con Escape.
+document.addEventListener("pointerdown", e => { if (!e.target.closest(".desp,.pared")) abrirAngulo(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") abrirAngulo(false); });
+movil.addEventListener("change", colocar);
+document.addEventListener("touchstart", () => {}, { passive: true }); // sin esto, Safari en iPhone no aplica :active
 addEventListener("hashchange", ir);
 
 listo = (async () => {
