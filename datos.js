@@ -1,0 +1,60 @@
+// Acceso a los datos. Dos versiones con las mismas funciones:
+// Supabase (la real) y una de prueba en memoria, que se usa si config.js está vacío.
+function datosSupabase(sb) {
+  const ok = ({ data, error }) => { if (error) throw error; return data; };
+  return {
+    async soyAdmin() { const { data } = await sb.auth.getSession(); return !!data.session && !!ok(await sb.rpc("soy_admin")); },
+    // Supabase devuelve como mucho 1000 filas por petición: se piden por páginas.
+    async leer() {
+      const todo = [];
+      for (;;) {
+        const filas = ok(await sb.from("vias").select("*").order("creado", { ascending: false }).order("id").range(todo.length, todo.length + 999));
+        todo.push(...filas);
+        if (filas.length < 1000) return todo;
+      }
+    },
+    async crear(via) { ok(await sb.from("vias").insert(via)); },
+    async cambiar(id, via) { ok(await sb.from("vias").update(via).eq("id", id)); },
+    async borrar(id) { ok(await sb.from("vias").delete().eq("id", id)); },
+    async entrar(email, password) { ok(await sb.auth.signInWithPassword({ email, password })); },
+    async salir() { await sb.auth.signOut(); },
+  };
+}
+
+function datosPrueba() {
+  const K = "https://portal.kiltergrips.com/search/climbs?angle=20&climbUuid=f8ec6c6e-4247-4191-b9bf-0c59df72d297";
+  let admin = false, n = 0;
+  const via = (autor, nombre, nivel, estilo, angulo) => ({ id: "v" + n++, autor, nombre, nivel, estilo, angulo, enlace: K });
+  let t = [
+    via("Leo de prueba", "Otra prueba de Leo", 6, "Dinámica", 45),
+    via("Ana de prueba", "Otra prueba de Ana", 7, "Dinámica", 45), via("Noa de prueba", "Prueba de Noa", 3, "Estática", 15),
+    via("Leo de prueba", "Prueba de Leo", 5, "Dinámica", 40), via("Ana de prueba", "Prueba de Ana", 5, "Estática", 25),
+    via("Marcos Ruiz", "Vía de prueba 1", 5, "Estática", 20), via("Marcos Ruiz", "Vía de prueba 2", 5, "Dinámica", 40),
+    via("Marcos Ruiz", "Vía de prueba 3", 5, "Dinámica", 30), via("Marcos Ruiz", "Vía de prueba 4", 5, "Estática", 20),
+  ];
+  // En el enlace público, mientras no haya base de datos: solo las vías de ejemplo de Marcos y sin acceso de administrador.
+  const publica = !!window.CONFIG?.publica;
+  if (publica) t = t.filter(v => v.autor === "Marcos Ruiz");
+  return {
+    prueba: true, publica, ver(quien) { admin = !!quien; },
+    async soyAdmin() { return admin; },
+    async leer() { return t.map(v => ({ ...v })); },
+    async crear(v) { t.unshift({ id: "v" + n++, ...v }); },
+    async cambiar(id, v) { Object.assign(t.find(x => x.id === id), v); },
+    async borrar(id) { t = t.filter(v => v.id !== id); },
+    async entrar() { if (publica) throw new Error("Invalid login"); admin = true; },
+    async salir() { admin = false; },
+  };
+}
+
+async function abrirDatos() {
+  const { url, clave } = window.CONFIG ?? {};
+  if (!url || !clave) return datosPrueba();
+  await new Promise((bien, mal) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js";
+    s.onload = bien; s.onerror = () => mal(new Error("No se pudo cargar Supabase"));
+    document.head.append(s);
+  });
+  return datosSupabase(window.supabase.createClient(url, clave));
+}
