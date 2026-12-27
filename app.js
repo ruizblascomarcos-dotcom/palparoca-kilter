@@ -132,7 +132,7 @@ addEventListener("hashchange", ir);
 (async () => {
   try {
     D = await abrirDatos();
-    if (D.prueba) { $("demo").hidden = false; if (D.publica) { $("demo").firstElementChild.textContent = "Web en pruebas: las vías son de ejemplo y las que subas todavía no se guardan."; $("acceso").hidden = true; } else { $("quien").value = ""; $("quien").onchange = async e => { D.ver(e.target.value); await cargar(); pintar(); }; } }
+    if (D.prueba) { $("demo").hidden = false; if (D.publica) { $("demo").firstElementChild.textContent = "Web en pruebas: las vías son de ejemplo y las que subas todavía no se guardan."; } else { $("quien").value = ""; $("quien").onchange = async e => { D.ver(e.target.value); await cargar(); pintar(); }; } }
     await cargar(); ir();
   } catch (e) { console.error(e); $("v").innerHTML = '<div class="ancho"><h2>No se han podido cargar las vías</h2><p>Vuelve a cargar la página dentro de un momento.</p></div>'; }
 })();
