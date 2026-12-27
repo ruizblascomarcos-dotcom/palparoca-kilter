@@ -15,6 +15,8 @@ const N = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const ESTILOS = ["Dinámicos", "Coordinación", "Fuerza/Bloqueos", "Resistencia"]; // si cambian, cambiar también la regla de "estilo" en la base de datos
 const FILTROS = [["estilo"], ["angulo"]];
 let D, vias = [], admin = false, ruta = "", sel = {}, sinAbrir = null;
+// La página se pinta sin esperar a las vías. Hasta que llegan, "espera" ocupa su sitio: vacío, o el aviso si falla la carga.
+let cargado = false, espera = "", listo;
 
 const cuantas = n => n === 1 ? "1 vía" : n + " vías";
 const viaDe = id => vias.find(v => v.id === id);
@@ -43,6 +45,7 @@ const llano = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCas
 const TOPE = 60;
 const buscador = () => `<label class="busca">Buscador de vías<input id="busca" type="search" autocomplete="off" enterkeyhint="search" placeholder="Nombre/Creador"></label>`;
 function buscar(texto) {
+  if (!cargado) return;
   const p = llano(texto).split(/\s+/).filter(Boolean);
   $("sinbuscar").hidden = p.length > 0; $("hallado").hidden = !p.length;
   $("hallado").closest("section")?.classList.toggle("buscando", p.length > 0);
@@ -80,22 +83,22 @@ const V = {
   inicio() {
     return `<section id="puerta" class="ancho"><div><h1><img src="logo.png" alt="Palpa Roca" width="1000" height="310">por Marcos Ruiz</h1><p>Comparte con el roco las vías que creas en la Kilter</p></div>
     <nav id="puertas" aria-label="Qué quieres hacer"><a class="panel" href="#niveles">${luces(SUBE)}<b>Ver vías</b></a><a class="panel" href="#crear">${luces(MAS)}<b>Quiero crear una vía</b></a></nav></section>
-    <section class="crema"><div class="ancho">${buscador()}<div id="hallado" hidden></div><div id="sinbuscar">
+    <section class="crema"><div class="ancho">${buscador()}<div id="hallado" hidden></div><div id="sinbuscar">${!cargado ? espera : `
     <h2>Más utilizadas</h2>${masUsadas().length ? lista(masUsadas(), true) : '<p class="nada">Aquí saldrán las vías que más veces se abran en Kilter.</p>'}
-    <h2>Últimas vías</h2>${vias.length ? lista(vias.slice(0, 6), true) : vacio("Aún no hay vías", "Sé la primera persona en subir una.")}</div></div></section>`;
+    <h2>Últimas vías</h2>${vias.length ? lista(vias.slice(0, 6), true) : vacio("Aún no hay vías", "Sé la primera persona en subir una.")}`}</div></div></section>`;
   },
   niveles() {
     return `<section id="inicio" class="ancho"><div><h1 id="titulo" tabindex="-1">Elige tu nivel</h1><p>Entra en un nivel, busca una vía que te guste y ábrela en la Kilter Board para probarla.</p>${buscador()}</div>
-    <div id="hallado" hidden></div><div id="sinbuscar"><nav id="muro" aria-label="Niveles">${N.map(n => { const t = vias.filter(v => v.nivel === n).length; return `<a class="panel" href="#nivel-${n}">${dibujo(n)}<b>Nivel ${n}</b><span>${t ? cuantas(t) : "Sin vías aún"}</span></a>`; }).join("")}</nav></div></section>`;
+    <div id="hallado" hidden></div><div id="sinbuscar">${espera}<nav id="muro" aria-label="Niveles">${N.map(n => { const t = vias.filter(v => v.nivel === n).length; return `<a class="panel" href="#nivel-${n}">${dibujo(n)}<b>Nivel ${n}</b><span>${!cargado ? "&nbsp;" : t ? cuantas(t) : "Sin vías aún"}</span></a>`; }).join("")}</nav></div></section>`;
   },
   nivel(n) {
     n = +n; const x = vias.filter(v => v.nivel === n);
     return cab("Nivel " + n, `<nav id="otros" aria-label="Cambiar de nivel">${N.map(i => `<a href="#nivel-${i}" aria-label="Nivel ${i}"${i === n ? ' aria-current="page"' : ""}>${i}</a>`).join("")}</nav><div class="fila"><a class="abrir" style="padding-inline:14px" href="#crear-${n}">Añadir una vía de nivel ${n}</a></div>`, buscador()) +
-    `<div class="ancho"><div id="hallado" hidden></div><div id="sinbuscar">${filtrada(x, false, vacio("Todavía no hay vías en este nivel"))}</div></div>`;
+    `<div class="ancho"><div id="hallado" hidden></div><div id="sinbuscar">${cargado ? filtrada(x, false, vacio("Todavía no hay vías en este nivel")) : espera}</div></div>`;
   },
   form(v, nivel) {
     const ops = (k, o) => `<select id="${k}" name="${k}" required><option value="">Elige</option>${o.map(x => `<option value="${x}"${(v ?? { nivel })[k] === x ? " selected" : ""}>${x}</option>`).join("")}</select>`;
-    return `<form data-f="via"><label>Enlace de Kilter<input id="enlace" name="enlace" type="text" inputmode="url" autocapitalize="off" autocomplete="off" required maxlength="1000" placeholder="Pega aquí lo que copias de Kilter" value="${esc(v?.enlace ?? "")}"><small>En la app de Kilter, abre tu vía, pulsa compartir y pega aquí el mensaje entero.</small></label>
+    return `<form data-f="via"><label>Enlace de Kilter<input id="enlace" name="enlace" type="text" inputmode="url" autocapitalize="off" autocomplete="off" required maxlength="1000" placeholder="Pega aquí lo que copias de Kilter" value="${esc(v?.enlace ?? "")}"><small>Entra en la app de la Kilter, abre tu vía, pulsa compartir y pega aquí el mensaje.</small></label>
     <label>Nombre de la vía<input id="nombre" name="nombre" required minlength="2" maxlength="60" value="${esc(v?.nombre ?? "")}"></label>
     <div class="par"><label>Nivel del rocódromo${ops("nivel", N)}</label><label>Tu nombre<input id="autor" name="autor" required minlength="2" maxlength="30" autocomplete="nickname" value="${esc(v?.autor ?? recordado())}"></label></div>
     <fieldset><legend>Ángulo del muro</legend>${pared(v?.angulo ?? 20, false)}</fieldset>
@@ -103,19 +106,37 @@ const V = {
     <button>${v ? "Guardar cambios" : "Subir vía"}</button></form>`;
   },
   crear(n) { return cab("Quiero crear una vía") + `<div class="ancho">${V.form(null, +n.replace("-", ""))}</div>`; },
-  editar(id) { const v = viaDe(id); return v && puede(id) ? cab("Editar vía") + `<div class="ancho">${V.form(v)}</div>` : V.marcos(); },
+  editar(id) { if (!cargado) return `<div class="ancho">${espera}</div>`; const v = viaDe(id); return v && puede(id) ? cab("Editar vía") + `<div class="ancho">${V.form(v)}</div>` : V.marcos(); },
   marcos() {
+    if (!cargado) return `<div class="ancho">${espera}</div>`;
     if (!admin) return cab("Acceso de Marcos") + '<div class="ancho"><p>Solo hace falta para corregir o borrar vías. Para subir la tuya no necesitas cuenta.</p><form data-f="entrar"><label>Correo<input id="email" name="email" type="email" required autocomplete="email"></label><label>Contraseña<input id="clave" name="clave" type="password" required autocomplete="current-password"></label><button>Entrar</button></form></div>';
     return cab("Todas las vías") + `<div class="ancho"><p>Aquí y en cada nivel puedes corregir o borrar cualquier vía.</p>${vias.length ? lista(vias, true) : vacio("Aún no hay vías", "Cuando alguien suba una, la verás aquí.")}<div class="fila" style="margin-top:32px"><button class="sec" data-a="salir">Cerrar sesión</button></div></div>`;
   },
 };
 
-function pintar() {
+function trozos() {
   const [, vista, arg] = /^(inicio|niveles|crear(?=$|-[1-9]$)|marcos|nivel-(?=[1-9]$)|editar-)(.*)$/.exec(ruta) ?? [0, "inicio", ""];
-  const v = vista.replace("-", "");
+  return { vista: vista.replace("-", ""), arg };
+}
+function pintar() {
+  const { vista: v, arg } = trozos();
   $("v").innerHTML = V[v](arg);
   document.body.classList.toggle("portada", v === "inicio" || v === "niveles");
+  barra(v);
+}
+function barra(v) {
   $("barra").firstElementChild.innerHTML = [["inicio", "Inicio"], ["niveles", "Ver vías"], ...(admin ? [["marcos", "Corregir"]] : []), ["crear", "Crear vía"]].map(([h, t]) => `<a href="#${h}"${v === h ? ' aria-current="page"' : ""}>${t}</a>`).join("");
+}
+// Al terminar la carga se rellena solo el hueco de las vías, sin tocar lo que ya se esté escribiendo.
+function rellenar() {
+  if (ruta.startsWith("crear")) return barra("crear");
+  const texto = $("busca")?.value, hueco = $("sinbuscar");
+  if (!hueco) return pintar();
+  const nuevo = document.createElement("template"), { vista, arg } = trozos();
+  nuevo.innerHTML = V[vista](arg);
+  hueco.replaceChildren(...nuevo.content.getElementById("sinbuscar").childNodes);
+  barra(vista);
+  if (texto) buscar(texto);
 }
 function ir() { ruta = decodeURIComponent(location.hash.slice(1)); sel = {}; pintar(); scrollTo(0, 0); $("titulo")?.focus({ preventScroll: true }); }
 const a = h => { if (location.hash === "#" + h) return ir(); location.hash = h; };
@@ -153,7 +174,7 @@ function contar(e) {
   v.clics++; D.contar(v.id).catch(console.error);
 }
 document.addEventListener("click", contar); document.addEventListener("auxclick", contar);
-document.addEventListener("submit", async e => { const f = e.target; e.preventDefault(); const b = f.querySelector("button"); if (b.disabled) return; b.disabled = true; try { await FORM[f.dataset.f](Object.fromEntries(new FormData(f))); } catch (x) { error(x); } finally { b.disabled = false; } });
+document.addEventListener("submit", async e => { const f = e.target; e.preventDefault(); const b = f.querySelector("button"); if (b.disabled) return; b.disabled = true; try { await listo; await FORM[f.dataset.f](Object.fromEntries(new FormData(f))); } catch (x) { error(x); } finally { b.disabled = false; } });
 document.addEventListener("input", e => {
   if (e.target.id === "busca") return buscar(e.target.value);
   // El enlace de Kilter lleva el ángulo (…?angle=20…): se pone solo al pegarlo.
@@ -161,11 +182,11 @@ document.addEventListener("input", e => {
   if (e.target.id !== "angulo") return; const v = inclinar(e.target); if (e.target.form) return; sel.angulo = new Set(v < 0 ? [] : [String(v)]); $("res").innerHTML = rehacer(); });
 addEventListener("hashchange", ir);
 
-(async () => {
-  try {
-    D = await abrirDatos();
-    if (D.prueba) { $("demo").hidden = false; if (D.publica) { $("demo").firstElementChild.textContent = "Web en pruebas: las vías son de ejemplo y las que subas todavía no se guardan."; } else { $("quien").value = ""; $("quien").onchange = async e => { D.ver(e.target.value); await cargar(); pintar(); }; } }
-    await cargar(); ir();
-  } catch (e) { console.error(e); $("v").innerHTML = '<div class="ancho"><h2>No se han podido cargar las vías</h2><p>Vuelve a cargar la página dentro de un momento.</p></div>'; }
+listo = (async () => {
+  D = await abrirDatos();
+  if (D.prueba) { $("demo").hidden = false; if (D.publica) { $("demo").firstElementChild.textContent = "Web en pruebas: las vías son de ejemplo y las que subas todavía no se guardan."; } else { $("quien").value = ""; $("quien").onchange = async e => { D.ver(e.target.value); await cargar(); pintar(); }; } }
+  await cargar(); cargado = true;
 })();
+listo.catch(e => { console.error(e); espera = "<h2>No se han podido cargar las vías</h2><p>Vuelve a cargar la página dentro de un momento.</p>"; }).then(rellenar);
+ir();
 }
