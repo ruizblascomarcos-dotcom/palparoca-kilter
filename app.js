@@ -91,7 +91,7 @@ const V = {
   },
   niveles() {
     return `<section id="inicio" class="ancho"><div><h1 id="titulo" tabindex="-1">Elige tu nivel</h1>${buscador()}${porEstilo()}</div>
-    <div id="hallado" hidden></div><div id="sinbuscar">${espera}<nav id="muro" aria-label="Niveles">${N.map(n => { const t = vias.filter(v => v.nivel === n).length; return `<a class="panel" href="#nivel-${n}">${dibujo(n)}<b>Nivel ${n}</b><span>${!cargado ? "&nbsp;" : t ? cuantas(t) : "Sin vías aún"}</span></a>`; }).join("")}</nav></div></section>`;
+    <div id="hallado" hidden></div><div id="sinbuscar">${espera}<nav id="muro" aria-label="Niveles">${N.map(n => `<a class="panel" href="#nivel-${n}">${dibujo(n)}<b>Nivel ${n}</b></a>`).join("")}</nav></div></section>`;
   },
   nivel(n) {
     n = +n; const x = vias.filter(v => v.nivel === n);
