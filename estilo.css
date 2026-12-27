@@ -96,10 +96,10 @@ h1 img{display:block;width:100%;max-width:560px;height:auto;margin-bottom:14px}
 
 /* Portada con dos entradas */
 #puerta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(24px,4vw,64px);align-items:center}
-#puerta p{margin-top:16px;font:400 clamp(28px,2.7vw,36px)/1.1 "League Gothic","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+#puerta p{margin-top:16px;font-size:19px}
 #puertas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #puertas .panel{padding:14px 12px 24px}#puertas b{font-size:clamp(28px,3.4vw,42px);margin-top:10px}
-@media(max-width:760px){#puerta{grid-template-columns:minmax(0,1fr)}#puerta p{margin-top:10px}}
+@media(max-width:760px){#puerta{grid-template-columns:minmax(0,1fr)}#puerta p{margin-top:10px;font-size:17px}}
 #titulo:focus{outline:0}
 
 /* Fichas de las vías */
