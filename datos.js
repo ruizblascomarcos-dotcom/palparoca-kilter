@@ -52,7 +52,7 @@ async function abrirDatos() {
   if (!url || !clave) return datosPrueba();
   await new Promise((bien, mal) => {
     const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js";
+    s.src = "supabase.js";
     s.onload = bien; s.onerror = () => mal(new Error("No se pudo cargar Supabase"));
     document.head.append(s);
   });

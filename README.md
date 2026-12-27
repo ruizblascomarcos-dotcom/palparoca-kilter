@@ -7,5 +7,6 @@ Es una web estática, sin paso de compilación: Vercel publica los archivos tal 
 
 - `index.html`, `app.js`, `estilo.css`: la web.
 - `datos.js`: lectura y guardado de vías (Supabase, o vías de ejemplo si `config.js` está vacío).
+- `supabase.js`: librería supabase-js 2.120.0, copiada de npm.
 - `config.js`: URL y clave publishable de Supabase.
 - `supabase/esquema.sql`: tablas y permisos; se ejecuta una vez en el SQL Editor de Supabase.

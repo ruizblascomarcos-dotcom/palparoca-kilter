@@ -1,5 +1,5 @@
 -- Base de datos de la web "Palpa Roca por Marcos Ruiz" (abierta, sin registro).
--- Se pega entero en Supabase > SQL Editor > Run, una sola vez, en un proyecto nuevo.
+-- Ya aplicado en el proyecto palparoca-kilter. Para repetirlo en otro nuevo: SQL Editor > Run, una sola vez.
 
 create table public.vias (
   id uuid primary key default gen_random_uuid(),
@@ -27,7 +27,9 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 revoke all on public.vias, public.admins from anon, authenticated;
-grant execute on function public.soy_admin(), public.cabe_otra() to anon, authenticated;
+revoke execute on function public.soy_admin(), public.cabe_otra() from public, anon, authenticated;
+grant execute on function public.soy_admin() to authenticated;
+grant execute on function public.cabe_otra() to anon, authenticated;
 grant select on public.vias to anon, authenticated;
 grant insert (autor, nombre, nivel, estilo, angulo, enlace) on public.vias to anon, authenticated;
 grant update (autor, nombre, nivel, estilo, angulo, enlace) on public.vias to authenticated;
