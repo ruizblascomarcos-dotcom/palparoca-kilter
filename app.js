@@ -117,7 +117,7 @@ const V = {
   },
   form(v, nivel) {
     const ops = (k, o) => `<select id="${k}" name="${k}" required><option value="">Elige</option>${o.map(x => `<option value="${x}"${(v ?? { nivel })[k] === x ? " selected" : ""}>${x}</option>`).join("")}</select>`;
-    return `<form data-f="via"><label>Enlace de la app Kilter<input id="enlace" name="enlace" type="text" inputmode="url" autocapitalize="off" autocomplete="off" required maxlength="1000" placeholder="Pega aquí el enlace de tu vía" value="${esc(v?.enlace ?? "")}"><small>Entra en la app de la Kilter, abre tu vía, pulsa compartir y pega aquí el enlace.</small></label>
+    return `<form data-f="via"><label>Enlace de la app Kilter<input id="enlace" name="enlace" type="text" inputmode="url" autocapitalize="off" autocomplete="off" required maxlength="1000" placeholder="Pega aquí el enlace de tu vía" value="${esc(v?.enlace ?? "")}"><small>Entra en la app de la Kilter, abre tu vía, pulsa compartir y pega aquí el enlace</small></label>
     <label>Nombre de la vía<input id="nombre" name="nombre" required minlength="2" maxlength="60" value="${esc(v?.nombre ?? "")}"></label>
     <div class="par"><label>Nivel de dificultad${ops("nivel", N)}</label><label>Creador<input id="autor" name="autor" required minlength="2" maxlength="30" autocomplete="nickname" value="${esc(v?.autor ?? recordado())}"></label></div>
     <fieldset><legend>Ángulo</legend>${pared(v?.angulo ?? 20, false)}</fieldset>
