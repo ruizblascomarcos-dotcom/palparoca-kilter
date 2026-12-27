@@ -41,7 +41,7 @@ const lista = (x, conNivel) => `<ul class="vias">${x.map(v => ficha(v, conNivel)
 // Mientras hay texto, los resultados sustituyen a lo que haya en #sinbuscar.
 const llano = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const TOPE = 60;
-const buscador = (t = "Buscar una vía") => `<label class="busca">${t}<input id="busca" type="search" autocomplete="off" enterkeyhint="search" placeholder="Nombre de la vía o de quien la subió"></label>`;
+const buscador = () => `<label class="busca">Buscador de vías<input id="busca" type="search" autocomplete="off" enterkeyhint="search" placeholder="Nombre/Creador"></label>`;
 function buscar(texto) {
   const p = llano(texto).split(/\s+/).filter(Boolean);
   $("sinbuscar").hidden = p.length > 0; $("hallado").hidden = !p.length;
@@ -90,7 +90,7 @@ const V = {
   },
   nivel(n) {
     n = +n; const x = vias.filter(v => v.nivel === n);
-    return cab("Nivel " + n, `<nav id="otros" aria-label="Cambiar de nivel">${N.map(i => `<a href="#nivel-${i}" aria-label="Nivel ${i}"${i === n ? ' aria-current="page"' : ""}>${i}</a>`).join("")}</nav><div class="fila"><a class="abrir" style="padding-inline:14px" href="#crear-${n}">Añadir una vía de nivel ${n}</a></div>`, buscador("Buscar en todos los niveles")) +
+    return cab("Nivel " + n, `<nav id="otros" aria-label="Cambiar de nivel">${N.map(i => `<a href="#nivel-${i}" aria-label="Nivel ${i}"${i === n ? ' aria-current="page"' : ""}>${i}</a>`).join("")}</nav><div class="fila"><a class="abrir" style="padding-inline:14px" href="#crear-${n}">Añadir una vía de nivel ${n}</a></div>`, buscador()) +
     `<div class="ancho"><div id="hallado" hidden></div><div id="sinbuscar">${filtrada(x, false, vacio("Todavía no hay vías en este nivel"))}</div></div>`;
   },
   form(v, nivel) {
