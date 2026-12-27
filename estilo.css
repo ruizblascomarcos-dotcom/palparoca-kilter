@@ -127,4 +127,4 @@ h1 img{display:block;width:100%;max-width:560px;height:auto;margin-bottom:14px}
 #inicio.buscando{grid-template-columns:minmax(0,1fr);align-items:start}
 #muro{margin-left:auto}
 #inicio .ir{background:var(--luz)}#inicio .ir:hover{background:var(--linea)}
-#cab .volver{margin-bottom:18px;padding:6px 16px;background:var(--muro);color:var(--luz);text-decoration:none;font:400 24px/1 "League Gothic","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+#cab .busca{margin-bottom:24px}

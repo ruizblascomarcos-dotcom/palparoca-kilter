@@ -41,18 +41,18 @@ const lista = (x, conNivel) => `<ul class="vias">${x.map(v => ficha(v, conNivel)
 // Mientras hay texto, los resultados sustituyen a lo que haya en #sinbuscar.
 const llano = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const TOPE = 60;
-const buscador = () => `<label class="busca">Buscar una vía<input id="busca" type="search" autocomplete="off" enterkeyhint="search" placeholder="Nombre de la vía o de quien la subió"></label>`;
+const buscador = (t = "Buscar una vía") => `<label class="busca">${t}<input id="busca" type="search" autocomplete="off" enterkeyhint="search" placeholder="Nombre de la vía o de quien la subió"></label>`;
 function buscar(texto) {
   const p = llano(texto).split(/\s+/).filter(Boolean);
   $("sinbuscar").hidden = p.length > 0; $("hallado").hidden = !p.length;
-  $("hallado").closest("section").classList.toggle("buscando", p.length > 0);
+  $("hallado").closest("section")?.classList.toggle("buscando", p.length > 0);
   if (!p.length) return $("hallado").innerHTML = "";
   const r = vias.filter(v => { const t = llano(v.nombre + " " + v.autor); return p.every(x => t.includes(x)); });
   $("hallado").innerHTML = `<p role="status">${r.length > TOPE ? `${cuantas(r.length)}. Salen las ${TOPE} más nuevas: escribe algo más para afinar.` : r.length ? cuantas(r.length) : "Ninguna vía con ese nombre. Prueba con menos letras."}</p>${r.length ? lista(r.slice(0, TOPE), true) : ""}`;
 }
 const masUsadas = () => vias.filter(v => v.clics > 0).sort((a, b) => b.clics - a.clics).slice(0, 6);
-const cab = (t, extra = "", volver = "") => `<div id="cab"><div class="ancho">${volver}<h2 id="titulo" tabindex="-1">${esc(t)}</h2>${extra}</div></div>`;
-const vacio = (t, p) => `<div id="vacio"><h3>${t}</h3><p>${p}</p></div>`;
+const cab = (t, extra = "", antes = "") => `<div id="cab"><div class="ancho">${antes}<h2 id="titulo" tabindex="-1">${esc(t)}</h2>${extra}</div></div>`;
+const vacio = (t, p) => `<div id="vacio"><h3>${t}</h3>${p ? `<p>${p}</p>` : ""}</div>`;
 
 // Pared que se inclina. Con "todos", el primer tope de la línea (-5) significa sin filtro.
 const rotulo = v => v < 0 ? "Todos" : v + "°";
@@ -90,8 +90,8 @@ const V = {
   },
   nivel(n) {
     n = +n; const x = vias.filter(v => v.nivel === n);
-    return cab("Nivel " + n, `<nav id="otros" aria-label="Cambiar de nivel">${N.map(i => `<a href="#nivel-${i}" aria-label="Nivel ${i}"${i === n ? ' aria-current="page"' : ""}>${i}</a>`).join("")}</nav><div class="fila"><a class="abrir" style="padding-inline:14px" href="#crear-${n}">Añadir una vía de nivel ${n}</a></div>`, `<a class="volver" href="#niveles">Todos los niveles</a>`) +
-    `<div class="ancho">${filtrada(x, false, vacio("Todavía no hay vías en este nivel", `<a href="#crear-${n}">Sube la primera</a>.`))}</div>`;
+    return cab("Nivel " + n, `<nav id="otros" aria-label="Cambiar de nivel">${N.map(i => `<a href="#nivel-${i}" aria-label="Nivel ${i}"${i === n ? ' aria-current="page"' : ""}>${i}</a>`).join("")}</nav><div class="fila"><a class="abrir" style="padding-inline:14px" href="#crear-${n}">Añadir una vía de nivel ${n}</a></div>`, buscador("Buscar en todos los niveles")) +
+    `<div class="ancho"><div id="hallado" hidden></div><div id="sinbuscar">${filtrada(x, false, vacio("Todavía no hay vías en este nivel"))}</div></div>`;
   },
   form(v, nivel) {
     const ops = (k, o) => `<select id="${k}" name="${k}" required><option value="">Elige</option>${o.map(x => `<option value="${x}"${(v ?? { nivel })[k] === x ? " selected" : ""}>${x}</option>`).join("")}</select>`;
