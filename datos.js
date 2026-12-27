@@ -1,6 +1,6 @@
 // Acceso a los datos. Dos versiones con las mismas funciones:
 // Supabase (la real) y una de prueba en memoria, que se usa si config.js está vacío.
-function datosSupabase(sb) {
+function datosSupabase(sb, url, clave) {
   const ok = ({ data, error }) => { if (error) throw error; return data; };
   return {
     async soyAdmin() { const { data } = await sb.auth.getSession(); return !!data.session && !!ok(await sb.rpc("soy_admin")); },
@@ -16,6 +16,8 @@ function datosSupabase(sb) {
     async crear(via) { ok(await sb.from("vias").insert(via)); },
     async cambiar(id, via) { ok(await sb.from("vias").update(via).eq("id", id)); },
     async borrar(id) { ok(await sb.from("vias").delete().eq("id", id)); },
+    // keepalive: el aviso llega aunque el móvil salte a la app de Kilter al momento.
+    async contar(id) { await fetch(url + "/rest/v1/rpc/contar_clic", { method: "POST", keepalive: true, headers: { apikey: clave, "Content-Type": "application/json" }, body: JSON.stringify({ via: id }) }); },
     async entrar(email, password) { ok(await sb.auth.signInWithPassword({ email, password })); },
     async salir() { await sb.auth.signOut(); },
   };
@@ -24,7 +26,7 @@ function datosSupabase(sb) {
 function datosPrueba() {
   const K = "https://portal.kiltergrips.com/search/climbs?angle=20&climbUuid=f8ec6c6e-4247-4191-b9bf-0c59df72d297";
   let admin = false, n = 0;
-  const via = (autor, nombre, nivel, estilo, angulo) => ({ id: "v" + n++, autor, nombre, nivel, estilo, angulo, enlace: K });
+  const via = (autor, nombre, nivel, estilo, angulo) => ({ id: "v" + n++, autor, nombre, nivel, estilo, angulo, enlace: K, clics: 0 });
   let t = [
     via("Leo de prueba", "Otra prueba de Leo", 6, "Dinámica", 45),
     via("Ana de prueba", "Otra prueba de Ana", 7, "Dinámica", 45), via("Noa de prueba", "Prueba de Noa", 3, "Estática", 15),
@@ -39,9 +41,10 @@ function datosPrueba() {
     prueba: true, publica, ver(quien) { admin = !!quien; },
     async soyAdmin() { return admin; },
     async leer() { return t.map(v => ({ ...v })); },
-    async crear(v) { t.unshift({ id: "v" + n++, ...v }); },
+    async crear(v) { t.unshift({ id: "v" + n++, clics: 0, ...v }); },
     async cambiar(id, v) { Object.assign(t.find(x => x.id === id), v); },
     async borrar(id) { t = t.filter(v => v.id !== id); },
+    async contar(id) { t.find(v => v.id === id).clics++; },
     async entrar() { if (publica) throw new Error("Invalid login"); admin = true; },
     async salir() { admin = false; },
   };
@@ -56,5 +59,5 @@ async function abrirDatos() {
     s.onload = bien; s.onerror = () => mal(new Error("No se pudo cargar Supabase"));
     document.head.append(s);
   });
-  return datosSupabase(window.supabase.createClient(url, clave));
+  return datosSupabase(window.supabase.createClient(url, clave), url, clave);
 }

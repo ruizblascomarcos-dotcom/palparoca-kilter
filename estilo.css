@@ -119,3 +119,12 @@ h1 img{display:block;width:100%;max-width:560px;height:auto;margin-bottom:14px}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 :root{--teja-clara:#e39a86}
 @media(max-width:480px){.vias li{grid-template-columns:70px minmax(0,1fr) 72px;gap:0 12px}.vias li.sin{grid-template-columns:minmax(0,1fr) 78px}.grados{padding-right:10px}}
+.quien small{display:block;margin-top:4px;color:#d8c9b8}
+
+/* Buscador y más utilizadas */
+.busca{font-size:19px;max-width:620px}.busca input{min-height:52px;font-size:18px;appearance:none;-webkit-appearance:none;border-color:var(--tinta)}
+.crema .busca{margin-bottom:clamp(32px,5vw,56px)}#inicio .busca{margin-top:24px}
+#sinbuscar .vias+h2,#sinbuscar .nada+h2{margin-top:clamp(40px,6vw,72px)}.nada{margin-top:12px}
+#inicio.buscando{grid-template-columns:minmax(0,1fr);align-items:start}
+#muro{margin-left:auto}
+#inicio .ir{background:var(--luz)}#inicio .ir:hover{background:var(--linea)}

@@ -17,6 +17,7 @@ const FILTROS = [["estilo"], ["angulo"]];
 let D, vias = [], admin = false, ruta = "", sel = {}, sinAbrir = null;
 
 const cuantas = n => n === 1 ? "1 vía" : n + " vías";
+const veces = n => n === 1 ? "Abierta 1 vez" : `Abierta ${n} veces`;
 const viaDe = id => vias.find(v => v.id === id);
 // Kilter comparte "Check out this climb! https://…": se queda solo el enlace.
 const soloEnlace = t => (/https:\/\/([a-z0-9-]+\.)*(kiltergrips|kilterboardapp)\.com\/[^\s"'<>]*/i.exec(t)?.[0] ?? t.trim()).replaceAll("&amp;", "&");
@@ -25,11 +26,26 @@ async function cargar() { admin = await D.soyAdmin(); vias = await D.leer(); }
 
 // Ficha: panel negro con el nivel en luces, el nombre en grande y la inclinación del muro.
 const inclinacion = a => { const r = a * Math.PI / 180; return `<svg viewBox="0 0 70 62" aria-hidden="true"><path d="M4 58H66" stroke="var(--suave)" stroke-width="3" stroke-linecap="round"/><path d="M8 56L${8 + 50 * Math.sin(r)} ${56 - 50 * Math.cos(r)}" stroke="var(--luz)" stroke-width="6" stroke-linecap="round"/></svg>`; };
-const ficha = (v, conNivel) => `<li${conNivel ? "" : ' class="sin"'}>${conNivel ? `<div class="num">${dibujo(v.nivel)}<span class="oculto">Nivel ${esc(v.nivel)}</span></div>` : ""}<div class="quien"><h3>${esc(v.nombre)}</h3><p>${esc(v.autor)}</p></div>
+const ficha = (v, conNivel, conClics) => `<li${conNivel ? "" : ' class="sin"'}>${conNivel ? `<div class="num">${dibujo(v.nivel)}<span class="oculto">Nivel ${esc(v.nivel)}</span></div>` : ""}<div class="quien"><h3>${esc(v.nombre)}</h3><p>${esc(v.autor)}</p>${conClics ? `<small>${veces(v.clics)}</small>` : ""}</div>
   <div class="grados">${inclinacion(+v.angulo)}<b>${esc(v.angulo)}°</b>${v.estilo ? `<span>${esc(v.estilo)}</span>` : ""}</div>
-  <a class="ir" href="${/^https:\/\//.test(v.enlace) ? esc(v.enlace) : "#"}" target="_blank" rel="noopener" aria-label="Abrir ${esc(v.nombre)} en Kilter">Abrir en Kilter</a>
+  <a class="ir" data-id="${esc(v.id)}" href="${/^https:\/\//.test(v.enlace) ? esc(v.enlace) : "#"}" target="_blank" rel="noopener" aria-label="Abrir ${esc(v.nombre)} en Kilter">Abrir en Kilter</a>
   ${admin ? `<div class="corregir"><a class="txt" href="#editar-${esc(v.id)}">Editar</a><button class="txt" data-a="borrar" data-id="${esc(v.id)}">Borrar</button></div>` : ""}</li>`;
-const lista = (x, conNivel) => `<ul class="vias">${x.map(v => ficha(v, conNivel)).join("")}</ul>`;
+const lista = (x, conNivel, conClics) => `<ul class="vias">${x.map(v => ficha(v, conNivel, conClics)).join("")}</ul>`;
+
+// Buscador por nombre de vía o de quien la subió, sin distinguir tildes ni mayúsculas.
+// Mientras hay texto, los resultados sustituyen a lo que haya en #sinbuscar.
+const llano = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const TOPE = 60;
+const buscador = () => `<label class="busca">Buscar una vía<input id="busca" type="search" autocomplete="off" enterkeyhint="search" placeholder="Nombre de la vía o de quien la subió"></label>`;
+function buscar(texto) {
+  const p = llano(texto).split(/\s+/).filter(Boolean);
+  $("sinbuscar").hidden = p.length > 0; $("hallado").hidden = !p.length;
+  $("hallado").closest("section").classList.toggle("buscando", p.length > 0);
+  if (!p.length) return $("hallado").innerHTML = "";
+  const r = vias.filter(v => { const t = llano(v.nombre + " " + v.autor); return p.every(x => t.includes(x)); });
+  $("hallado").innerHTML = `<p role="status">${r.length > TOPE ? `${cuantas(r.length)}. Salen las ${TOPE} más nuevas: escribe algo más para afinar.` : r.length ? cuantas(r.length) : "Ninguna vía con ese nombre. Prueba con menos letras."}</p>${r.length ? lista(r.slice(0, TOPE), true) : ""}`;
+}
+const masUsadas = () => vias.filter(v => v.clics > 0).sort((a, b) => b.clics - a.clics).slice(0, 6);
 const cab = (t, extra = "", volver = "") => `<div id="cab"><div class="ancho">${volver}<h2 id="titulo" tabindex="-1">${esc(t)}</h2>${extra}</div></div>`;
 const vacio = (t, p) => `<div id="vacio"><h3>${t}</h3><p>${p}</p></div>`;
 
@@ -59,11 +75,13 @@ const V = {
   inicio() {
     return `<section id="puerta" class="ancho"><div><h1><img src="logo.png" alt="Palpa Roca" width="1000" height="310">por Marcos Ruiz</h1><p>Las vías de la Kilter que creamos en el rocódromo, guardadas y ordenadas por nivel.</p></div>
     <nav id="puertas" aria-label="Qué quieres hacer"><a class="panel" href="#niveles">${luces(SUBE)}<b>Ver vías</b><span>${vias.length ? cuantas(vias.length) + ", del nivel 1 al 9" : "Del nivel 1 al 9"}</span></a><a class="panel" href="#crear">${luces(MAS)}<b>Quiero crear una vía</b><span>Sin cuenta, solo con tu nombre</span></a></nav></section>
-    <section class="crema"><div class="ancho"><h2>Últimas vías</h2>${vias.length ? lista(vias.slice(0, 6), true) : vacio("Aún no hay vías", "Sé la primera persona en subir una.")}</div></section>`;
+    <section class="crema"><div class="ancho">${buscador()}<div id="hallado" hidden></div><div id="sinbuscar">
+    <h2>Más utilizadas</h2>${masUsadas().length ? lista(masUsadas(), true, true) : '<p class="nada">Aquí saldrán las vías que más veces se abran en Kilter.</p>'}
+    <h2>Últimas vías</h2>${vias.length ? lista(vias.slice(0, 6), true) : vacio("Aún no hay vías", "Sé la primera persona en subir una.")}</div></div></section>`;
   },
   niveles() {
-    return `<section id="inicio" class="ancho"><div><h1 id="titulo" tabindex="-1">Elige tu nivel</h1><p>Entra en un nivel, busca una vía que te guste y ábrela en Kilter para probarla en el muro.</p></div>
-    <nav id="muro" aria-label="Niveles">${N.map(n => { const t = vias.filter(v => v.nivel === n).length; return `<a class="panel" href="#nivel-${n}">${dibujo(n)}<b>Nivel ${n}</b><span>${t ? cuantas(t) : "Sin vías aún"}</span></a>`; }).join("")}</nav></section>`;
+    return `<section id="inicio" class="ancho"><div><h1 id="titulo" tabindex="-1">Elige tu nivel</h1><p>Entra en un nivel, busca una vía que te guste y ábrela en Kilter para probarla en el muro.</p>${buscador()}</div>
+    <div id="hallado" hidden></div><div id="sinbuscar"><nav id="muro" aria-label="Niveles">${N.map(n => { const t = vias.filter(v => v.nivel === n).length; return `<a class="panel" href="#nivel-${n}">${dibujo(n)}<b>Nivel ${n}</b><span>${t ? cuantas(t) : "Sin vías aún"}</span></a>`; }).join("")}</nav></div></section>`;
   },
   nivel(n) {
     n = +n; const x = vias.filter(v => v.nivel === n);
@@ -122,8 +140,16 @@ const FORM = {
   async entrar(d) { await D.entrar(d.email, d.clave); await cargar(); if (!admin) { await D.salir(); return aviso("Esa cuenta no puede corregir vías."); } pintar(); },
 };
 document.addEventListener("click", async e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; b.disabled = true; try { await ACC[b.dataset.a](b); } catch (x) { error(x); } finally { b.disabled = false; } });
+// Cada pulsación de "Abrir en Kilter" cuenta para "Más utilizadas" (también con el botón central del ratón).
+function contar(e) {
+  const l = e.target.closest("a.ir"), v = l && viaDe(l.dataset.id);
+  if (!v || e.button > 1) return;
+  v.clics++; D.contar(v.id).catch(console.error);
+}
+document.addEventListener("click", contar); document.addEventListener("auxclick", contar);
 document.addEventListener("submit", async e => { const f = e.target; e.preventDefault(); const b = f.querySelector("button"); if (b.disabled) return; b.disabled = true; try { await FORM[f.dataset.f](Object.fromEntries(new FormData(f))); } catch (x) { error(x); } finally { b.disabled = false; } });
 document.addEventListener("input", e => {
+  if (e.target.id === "busca") return buscar(e.target.value);
   // El enlace de Kilter lleva el ángulo (…?angle=20…): se pone solo al pegarlo.
   if (e.target.id === "enlace") { const u = soloEnlace(e.target.value); if (/^https:/.test(u) && u !== e.target.value) e.target.value = u; const g = /[?&]angle=(\d+)/.exec(e.target.value); if (g && g[1] <= 70 && g[1] % 5 === 0) { $("angulo").value = g[1]; inclinar($("angulo")); } return; }
   if (e.target.id !== "angulo") return; const v = inclinar(e.target); if (e.target.form) return; sel.angulo = new Set(v < 0 ? [] : [String(v)]); $("res").innerHTML = rehacer(); });
