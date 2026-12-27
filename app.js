@@ -65,7 +65,7 @@ const rotulo = v => v < 0 ? "Todos" : v + "°";
 const pared = (v, todos, hay = []) => {
   const min = todos ? -5 : 0, topes = Array.from({ length: (70 - min) / 5 + 1 }, (_, i) => min + i * 5);
   return `<div class="pared${v < 0 ? " libre" : ""}"><svg viewBox="0 0 170 122" aria-hidden="true"><path d="M14 113H156" stroke="var(--tinta)" stroke-width="4" stroke-linecap="round"/><g style="transform:rotate(${Math.max(v, 0)}deg)"><path d="M30 108V12" stroke="var(--muro)" stroke-width="9" stroke-linecap="round"/></g></svg><output for="angulo">${rotulo(v)}</output>
-  <div class="linea"><input id="angulo" name="angulo" type="range" min="${min}" max="70" step="5" value="${v}" aria-label="Ángulo del muro" aria-valuetext="${rotulo(v)}">${topes.map((t, i) => `<i${hay.includes(t) ? ' class="hay"' : ""} style="left:calc(15px + (100% - 30px)*${i / (topes.length - 1)})"></i>`).join("")}</div><div class="pies"><span>${todos ? "Todos" : "0°"}</span><span>70°</span></div></div>`;
+  <div class="linea"><input id="angulo" name="angulo" type="range" min="${min}" max="70" step="5" value="${v}" aria-label="Ángulo" aria-valuetext="${rotulo(v)}">${topes.map((t, i) => `<i${hay.includes(t) ? ' class="hay"' : ""} style="left:calc(15px + (100% - 30px)*${i / (topes.length - 1)})"></i>`).join("")}</div><div class="pies"><span>${todos ? "Todos" : "0°"}</span><span>70°</span></div></div>`;
 };
 const inclinar = e => { const v = +e.value, p = e.closest(".pared"); p.querySelector("g").style.transform = `rotate(${Math.max(v, 0)}deg)`; p.querySelector("output").textContent = rotulo(v); e.setAttribute("aria-valuetext", rotulo(v)); p.classList.toggle("libre", v < 0); return v; };
 const angulos = x => [...new Set(x.map(v => +v.angulo))].sort((a, b) => a - b);
@@ -117,10 +117,10 @@ const V = {
   },
   form(v, nivel) {
     const ops = (k, o) => `<select id="${k}" name="${k}" required><option value="">Elige</option>${o.map(x => `<option value="${x}"${(v ?? { nivel })[k] === x ? " selected" : ""}>${x}</option>`).join("")}</select>`;
-    return `<form data-f="via"><label>Enlace de Kilter<input id="enlace" name="enlace" type="text" inputmode="url" autocapitalize="off" autocomplete="off" required maxlength="1000" placeholder="Pega aquí lo que copias de Kilter" value="${esc(v?.enlace ?? "")}"><small>Entra en la app de la Kilter, abre tu vía, pulsa compartir y pega aquí el mensaje.</small></label>
+    return `<form data-f="via"><label>Enlace de la app Kilter<input id="enlace" name="enlace" type="text" inputmode="url" autocapitalize="off" autocomplete="off" required maxlength="1000" placeholder="Pega aquí el enlace de tu vía" value="${esc(v?.enlace ?? "")}"><small>Entra en la app de la Kilter, abre tu vía, pulsa compartir y pega aquí el mensaje.</small></label>
     <label>Nombre de la vía<input id="nombre" name="nombre" required minlength="2" maxlength="60" value="${esc(v?.nombre ?? "")}"></label>
-    <div class="par"><label>Nivel del rocódromo${ops("nivel", N)}</label><label>Tu nombre<input id="autor" name="autor" required minlength="2" maxlength="30" autocomplete="nickname" value="${esc(v?.autor ?? recordado())}"></label></div>
-    <fieldset><legend>Ángulo del muro</legend>${pared(v?.angulo ?? 20, false)}</fieldset>
+    <div class="par"><label>Nivel de dificultad${ops("nivel", N)}</label><label>Creador<input id="autor" name="autor" required minlength="2" maxlength="30" autocomplete="nickname" value="${esc(v?.autor ?? recordado())}"></label></div>
+    <fieldset><legend>Ángulo</legend>${pared(v?.angulo ?? 20, false)}</fieldset>
     <label>Estilo<select id="estilo" name="estilo"><option value="">Ninguno</option>${ESTILOS.map(x => `<option${v?.estilo === x ? " selected" : ""}>${x}</option>`).join("")}</select></label>
     <button>${v ? "Guardar cambios" : "Subir vía"}</button></form>`;
   },
@@ -183,7 +183,7 @@ const FORM = {
     d.enlace = soloEnlace(d.enlace);
     if (!/^https:\/\/([a-z0-9-]+\.)*(kiltergrips|kilterboardapp)\.com\//.test(d.enlace.trim())) return aviso("No encuentro un enlace de Kilter. Pega el mensaje que copias al compartir la vía.");
     const f = { autor: d.autor.trim(), nombre: d.nombre.trim(), enlace: d.enlace.trim(), nivel: +d.nivel, estilo: d.estilo || null, angulo: +d.angulo };
-    if (f.autor.length < 2 || f.nombre.length < 2) return aviso("Los nombres necesitan al menos 2 letras.");
+    if (f.autor.length < 2 || f.nombre.length < 2) return aviso("El nombre de la vía y el creador necesitan al menos 2 letras.");
     if (ruta.startsWith("editar-")) { const id = ruta.slice(7); await D.cambiar(id, f, claveDe(id)); await cargar(); a("nivel-" + f.nivel); return aviso("Cambios guardados."); }
     const clave = crypto.randomUUID(), id = await D.crear(f, clave);
     mias[id] = clave; guardarMias();
