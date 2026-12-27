@@ -78,7 +78,7 @@ function filtrada(x, conNivel, siVacio, soloLista) {
 
 const V = {
   inicio() {
-    return `<section id="puerta" class="ancho"><div><h1><img src="logo.png" alt="Palpa Roca" width="1000" height="310">por Marcos Ruiz</h1><p>Las vías de la Kilter que creamos en el rocódromo, guardadas y ordenadas por nivel.</p></div>
+    return `<section id="puerta" class="ancho"><div><h1><img src="logo.png" alt="Palpa Roca" width="1000" height="310">por Marcos Ruiz</h1><p>Comparte con el roco las vías que creas en la Kilter</p></div>
     <nav id="puertas" aria-label="Qué quieres hacer"><a class="panel" href="#niveles">${luces(SUBE)}<b>Ver vías</b></a><a class="panel" href="#crear">${luces(MAS)}<b>Quiero crear una vía</b></a></nav></section>
     <section class="crema"><div class="ancho">${buscador()}<div id="hallado" hidden></div><div id="sinbuscar">
     <h2>Más utilizadas</h2>${masUsadas().length ? lista(masUsadas(), true) : '<p class="nada">Aquí saldrán las vías que más veces se abran en Kilter.</p>'}
