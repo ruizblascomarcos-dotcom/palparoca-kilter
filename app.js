@@ -85,7 +85,7 @@ const V = {
     <h2>Últimas vías</h2>${vias.length ? lista(vias.slice(0, 6), true) : vacio("Aún no hay vías", "Sé la primera persona en subir una.")}</div></div></section>`;
   },
   niveles() {
-    return `<section id="inicio" class="ancho"><div><h1 id="titulo" tabindex="-1">Elige tu nivel</h1><p>Entra en un nivel, busca una vía que te guste y ábrela en Kilter para probarla en el muro.</p>${buscador()}</div>
+    return `<section id="inicio" class="ancho"><div><h1 id="titulo" tabindex="-1">Elige tu nivel</h1><p>Entra en un nivel, busca una vía que te guste y ábrela en la Kilter Board para probarla.</p>${buscador()}</div>
     <div id="hallado" hidden></div><div id="sinbuscar"><nav id="muro" aria-label="Niveles">${N.map(n => { const t = vias.filter(v => v.nivel === n).length; return `<a class="panel" href="#nivel-${n}">${dibujo(n)}<b>Nivel ${n}</b><span>${t ? cuantas(t) : "Sin vías aún"}</span></a>`; }).join("")}</nav></div></section>`;
   },
   nivel(n) {
