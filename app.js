@@ -167,6 +167,15 @@ function ir() {
 }
 const a = h => { if (location.hash === "#" + h) return ir(); location.hash = h; };
 
+// Color de la franja bajo la página en iPhone (ver "Pie" en estilo.css). Si la página no se desplaza, el fondo no cambia: arriba manda el crema.
+function franja() {
+  const h = document.documentElement, visto = $("pie").getBoundingClientRect().top < innerHeight - 1;
+  h.classList.toggle("con-pie", visto);
+  h.classList.toggle("al-final", visto && h.scrollHeight > innerHeight + 80);
+}
+addEventListener("scroll", franja, { passive: true }); addEventListener("resize", franja);
+new ResizeObserver(franja).observe($("v"));
+
 let reloj;
 function aviso(t) { $("aviso").textContent = t; $("aviso").hidden = false; clearTimeout(reloj); reloj = setTimeout(() => $("aviso").hidden = true, 5000); }
 function error(e) { console.error(e); aviso(/Invalid login/i.test(e?.message) ? "El correo o la contraseña no son correctos." : e?.code === "P0002" ? "No se puede cambiar: puede que la vía ya no exista." : e?.code === "42501" ? "Se han subido muchas vías seguidas. Prueba dentro de una hora." : "No se ha podido hacer. Comprueba la conexión e inténtalo otra vez."); }

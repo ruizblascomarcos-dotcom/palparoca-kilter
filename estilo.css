@@ -144,10 +144,14 @@ h1 img{display:block;width:100%;max-width:560px;height:auto}
 }
 
 /* Pie, siempre al final aunque la página sea corta */
-body{display:flex;flex-direction:column;min-height:100vh}main{flex:1 0 auto;width:100%}
-#pie{background:var(--teja);font-size:15px}
-#pie nav{display:flex;flex-wrap:wrap;gap:0 24px}
-#pie div{max-width:1240px;margin:auto;padding:12px max(16px,4vw);display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;justify-content:space-between}
-#pie a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600}
-#pie p,#pie a{font:400 24px/1.15 "League Gothic","Arial Narrow",Impact,sans-serif;letter-spacing:.02em}
-#pie p{text-wrap:balance}#pie p,#pie a{text-transform:uppercase}#pie a{letter-spacing:.04em}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}main{flex:1 0 auto;width:100%;background:var(--fondo)}
+#pie{background:var(--teja)}
+#pie div{max-width:1240px;margin:auto;padding:8px max(16px,4vw) 4px;display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;justify-content:space-between}
+#pie nav{display:flex;flex-wrap:wrap;gap:0 18px}
+#pie p,#pie a{font:400 16px/1.2 "League Gothic","Arial Narrow",Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+#pie a{display:inline-flex;align-items:center;gap:6px;min-height:40px;text-decoration-thickness:1px;text-underline-offset:3px}
+/* Safari en iPhone pinta lo que queda bajo la página con el fondo de html y body, o con el color de lo que esté fijo en ese borde.
+   Con el pie a la vista (clases que pone app.js), esa franja va en teja; arriba sigue en crema. */
+#borde{display:none;position:fixed;left:0;right:0;bottom:0;height:4px;background:var(--teja)}
+.con-pie #borde{display:block}
+.al-final,.al-final body{background:var(--teja)}
