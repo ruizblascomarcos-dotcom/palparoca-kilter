@@ -6,7 +6,7 @@ create table public.vias (
   autor text not null check (char_length(btrim(autor)) between 2 and 30),
   nombre text not null check (char_length(btrim(nombre)) between 2 and 60),
   nivel int not null check (nivel between 1 and 9),
-  estilo text check (estilo in ('Estática','Dinámica')),
+  estilo text check (estilo in ('Dinámicos','Coordinación','Fuerza/Bloqueos','Resistencia')),
   angulo int not null check (angulo between 0 and 70 and angulo % 5 = 0),
   enlace text not null check (char_length(enlace) < 400 and enlace ~ '^https://([a-z0-9-]+\.)*(kiltergrips|kilterboardapp)\.com/'),
   creado timestamptz not null default now(),

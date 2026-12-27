@@ -12,7 +12,7 @@ const SUBE = ["00000000000", "00000001000", "00000100000", "00000001000", "00001
 const MAS = ["00000000000", "00000100000", "00000100000", "00000100000", "00111111100", "00000100000", "00000100000", "00000100000", "00000000000"];
 
 const N = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-const ESTILOS = ["Estática", "Dinámica"];
+const ESTILOS = ["Dinámicos", "Coordinación", "Fuerza/Bloqueos", "Resistencia"]; // si cambian, cambiar también la regla de "estilo" en la base de datos
 const FILTROS = [["estilo"], ["angulo"]];
 let D, vias = [], admin = false, ruta = "", sel = {}, sinAbrir = null;
 
@@ -32,8 +32,8 @@ async function cargar() { admin = await D.soyAdmin(); vias = await D.leer(); }
 
 // Ficha: panel negro con el nivel en luces, el nombre en grande y la inclinación del muro.
 const inclinacion = a => { const r = a * Math.PI / 180; return `<svg viewBox="0 0 70 62" aria-hidden="true"><path d="M4 58H66" stroke="var(--suave)" stroke-width="3" stroke-linecap="round"/><path d="M8 56L${8 + 50 * Math.sin(r)} ${56 - 50 * Math.cos(r)}" stroke="var(--luz)" stroke-width="6" stroke-linecap="round"/></svg>`; };
-const ficha = (v, conNivel, conClics) => `<li${conNivel ? "" : ' class="sin"'}>${conNivel ? `<div class="num">${dibujo(v.nivel)}<span class="oculto">Nivel ${esc(v.nivel)}</span></div>` : ""}<div class="quien"><h3>${esc(v.nombre)}</h3><p>${esc(v.autor)}</p>${conClics ? `<small>${veces(v.clics)}</small>` : ""}</div>
-  <div class="grados">${inclinacion(+v.angulo)}<b>${esc(v.angulo)}°</b>${v.estilo ? `<span>${esc(v.estilo)}</span>` : ""}</div>
+const ficha = (v, conNivel, conClics) => `<li${conNivel ? "" : ' class="sin"'}>${conNivel ? `<div class="num">${dibujo(v.nivel)}<span class="oculto">Nivel ${esc(v.nivel)}</span></div>` : ""}<div class="quien"><h3>${esc(v.nombre)}</h3><p>${esc(v.autor)}</p>${v.estilo ? `<small>${esc(v.estilo)}</small>` : ""}${conClics ? `<small>${veces(v.clics)}</small>` : ""}</div>
+  <div class="grados">${inclinacion(+v.angulo)}<b>${esc(v.angulo)}°</b></div>
   <a class="ir" data-id="${esc(v.id)}" href="${/^https:\/\//.test(v.enlace) ? esc(v.enlace) : "#"}" target="_blank" rel="noopener" aria-label="Abrir ${esc(v.nombre)} en Kilter">Abrir en Kilter</a>
   ${puede(v.id) ? `<div class="corregir"><a class="txt" href="#editar-${esc(v.id)}">Editar</a><button class="txt" data-a="borrar" data-id="${esc(v.id)}">Borrar</button></div>` : ""}</li>`;
 const lista = (x, conNivel, conClics) => `<ul class="vias">${x.map(v => ficha(v, conNivel, conClics)).join("")}</ul>`;

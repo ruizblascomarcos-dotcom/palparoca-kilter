@@ -29,11 +29,11 @@ function datosPrueba() {
   let admin = false, n = 0;
   const via = (autor, nombre, nivel, estilo, angulo) => ({ id: "v" + n++, autor, nombre, nivel, estilo, angulo, enlace: K, clics: 0 });
   let t = [
-    via("Leo de prueba", "Otra prueba de Leo", 6, "Dinámica", 45),
-    via("Ana de prueba", "Otra prueba de Ana", 7, "Dinámica", 45), via("Noa de prueba", "Prueba de Noa", 3, "Estática", 15),
-    via("Leo de prueba", "Prueba de Leo", 5, "Dinámica", 40), via("Ana de prueba", "Prueba de Ana", 5, "Estática", 25),
-    via("Marcos Ruiz", "Vía de prueba 1", 5, "Estática", 20), via("Marcos Ruiz", "Vía de prueba 2", 5, "Dinámica", 40),
-    via("Marcos Ruiz", "Vía de prueba 3", 5, "Dinámica", 30), via("Marcos Ruiz", "Vía de prueba 4", 5, "Estática", 20),
+    via("Leo de prueba", "Otra prueba de Leo", 6, "Dinámicos", 45),
+    via("Ana de prueba", "Otra prueba de Ana", 7, "Dinámicos", 45), via("Noa de prueba", "Prueba de Noa", 3, "Resistencia", 15),
+    via("Leo de prueba", "Prueba de Leo", 5, "Dinámicos", 40), via("Ana de prueba", "Prueba de Ana", 5, "Resistencia", 25),
+    via("Marcos Ruiz", "Vía de prueba 1", 5, "Resistencia", 20), via("Marcos Ruiz", "Vía de prueba 2", 5, "Dinámicos", 40),
+    via("Marcos Ruiz", "Vía de prueba 3", 5, "Dinámicos", 30), via("Marcos Ruiz", "Vía de prueba 4", 5, "Resistencia", 20),
   ];
   // En el enlace público, mientras no haya base de datos: solo las vías de ejemplo de Marcos y sin acceso de administrador.
   const publica = !!window.CONFIG?.publica;
