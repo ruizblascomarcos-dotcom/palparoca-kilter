@@ -101,7 +101,7 @@ function filtrada(x, conNivel, siVacio, soloLista) {
 
 const V = {
   inicio() {
-    return `<section id="puerta" class="ancho"><div><h1><img src="logo.png" alt="Palpa Roca" width="1000" height="310"></h1><p>Sube tus vías de la Kilter y prueba las de la gente del roco</p></div>
+    return `<section id="puerta" class="ancho"><div><h1><img src="logo.png" alt="Palpa Roca" width="1000" height="310"></h1><p>Sube las vías que creas en la Kilter, ponles nivel y compártelas con la gente del roco. Busca las de los demás, pruébalas y a ver cuáles encadenas</p></div>
     <nav id="puertas" aria-label="Qué quieres hacer"><a class="panel" href="#niveles">${luces(SUBE)}<b>Ver vías</b></a><a class="panel" href="#crear">${luces(MAS)}<b>Quiero crear una vía</b></a></nav></section>
     <section class="crema"><div class="ancho"><div id="sinbuscar">${!cargado ? espera : `
     <h2>Vías más populares</h2>${masUsadas().length ? lista(masUsadas(), true) : '<p class="nada">Ninguna vía abierta en los últimos 7 días</p>'}
