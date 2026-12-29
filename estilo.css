@@ -150,7 +150,9 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}main{
 #pie nav{display:flex;flex-wrap:wrap;gap:0 18px}
 #pie p,#pie a{font:400 16px/1.2 "League Gothic","Arial Narrow",Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 #pie a{display:inline-flex;align-items:center;gap:6px;min-height:40px;text-decoration-thickness:1px;text-underline-offset:3px}
-@media(max-width:760px){#pie a{min-height:32px}}
+/* En móvil, los tres contactos en una sola fila de margen a margen: la letra se ajusta al ancho de la pantalla. */
+@media(max-width:760px){#pie nav{width:100%;justify-content:space-between;gap:0 8px}#pie a{min-height:32px;gap:5px;font-size:min(16px,3.8vw);letter-spacing:.01em}#pie svg{width:13px;height:13px}}
+@media(min-width:440px) and (max-width:760px){#pie nav{justify-content:flex-start;gap:0 18px}}
 /* Safari en iPhone pinta lo que queda bajo la página con el fondo de html y body, o con el color de lo que esté fijo en ese borde.
    Con el pie a la vista (clases que pone app.js), esa franja va en teja; arriba sigue en crema. */
 #borde{display:none;position:fixed;left:0;right:0;bottom:0;height:4px;background:var(--teja)}
